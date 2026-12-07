@@ -188,7 +188,9 @@ class _QuestCameraScreenState extends ConsumerState<QuestCameraScreen> with Widg
         note: session.needsNote ? _note.text.trim() : null,
         onStage: (s) => mounted ? setState(() => _stage = s) : null,
       );
-      ref.read(activeQuestProvider.notifier).set(null);
+      // Clear the session only after the celebration: clearing it now would
+      // rebuild this screen into its "No quest running" view behind the dialog.
+      final active = ref.read(activeQuestProvider.notifier);
       final serverPublic = result.visibility == 'public';
       if (serverPublic != _public) {
         try {
@@ -197,7 +199,10 @@ class _QuestCameraScreenState extends ConsumerState<QuestCameraScreen> with Widg
           if (mounted) showSnack(context, 'Quest saved, but the photo visibility didn’t change: ${friendlyError(e)}', error: true);
         }
       }
-      if (!mounted) return;
+      if (!mounted) {
+        active.set(null);
+        return;
+      }
       await celebrate(
         context,
         title: result.returnVisit ? 'Quest complete!' : 'Gold stamp earned!',
@@ -212,8 +217,12 @@ class _QuestCameraScreenState extends ConsumerState<QuestCameraScreen> with Widg
               _public ? 'Photo shown in the café gallery' : 'Photo kept private', color: AppColors.inkMuted),
         ],
       );
-      if (!mounted) return;
+      if (!mounted) {
+        active.set(null);
+        return;
+      }
       await askForPushIfUseful(context, ref);
+      active.set(null);
       if (mounted) context.pop();
     } catch (e) {
       if (!mounted) return;

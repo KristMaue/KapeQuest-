@@ -448,11 +448,12 @@ class _Eligibility extends StatelessWidget {
           ]),
           const SizedBox(height: Space.sm),
           _Row(
-            ok: distance != null && distance! <= radius,
+            ok: distance == null ? null : distance! <= radius,
             label: 'Distance to cafe',
             value: Text('${distance == null ? '–' : (distance! < 1000 ? '${distance!.round()} m' : Geo.formatDistance(distance!))} / $radius m', style: mono),
           ),
-          _Row(ok: !checkedIn, label: 'Daily limit (once/day)', value: Text('${checkedIn ? 1 : 0} / 1 today', style: mono)),
+          // Once checked in, the day's one check-in is used, not failed: show it as done.
+          _Row(ok: true, label: 'Daily limit (once/day)', value: Text('${checkedIn ? 1 : 0} / 1 today', style: mono)),
           const _Row(
             ok: true,
             shield: true,
@@ -467,7 +468,8 @@ class _Eligibility extends StatelessWidget {
 
 class _Row extends StatelessWidget {
   const _Row({required this.ok, required this.label, required this.value, this.shield = false});
-  final bool ok;
+  /// Null while unknown (no GPS fix yet): shown as pending, not failed.
+  final bool? ok;
   final String label;
   final Widget value;
   final bool shield;
@@ -477,9 +479,11 @@ class _Row extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(children: [
           Icon(
-            shield ? Icons.shield_outlined : (ok ? Icons.check_circle_outline_rounded : Icons.highlight_off_rounded),
+            shield
+                ? Icons.shield_outlined
+                : switch (ok) { true => Icons.check_circle_outline_rounded, false => Icons.highlight_off_rounded, null => Icons.radio_button_unchecked_rounded },
             size: 20,
-            color: ok ? AppColors.roast : AppColors.error,
+            color: switch (ok) { true => AppColors.roast, false => AppColors.error, null => AppColors.inkFaint },
           ),
           const SizedBox(width: Space.sm),
           Expanded(child: Text(label, style: const TextStyle(fontSize: 14, color: AppColors.ink))),

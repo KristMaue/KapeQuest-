@@ -107,6 +107,15 @@ class BadgeIcon extends StatelessWidget {
     );
     return earned
         ? circle
-        : ColorFiltered(colorFilter: const ColorFilter.mode(Color(0xFFBFB3A8), BlendMode.saturation), child: Opacity(opacity: 0.5, child: circle));
+        // A greyscale matrix rather than a blend-mode filter: Impeller on some
+        // Android GPUs applies BlendMode.saturation to the whole screen.
+        : ColorFiltered(colorFilter: const ColorFilter.matrix(_greyscale), child: Opacity(opacity: 0.5, child: circle));
   }
+
+  static const _greyscale = <double>[
+    0.2126, 0.7152, 0.0722, 0, 0,
+    0.2126, 0.7152, 0.0722, 0, 0,
+    0.2126, 0.7152, 0.0722, 0, 0,
+    0, 0, 0, 1, 0,
+  ];
 }

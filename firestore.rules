@@ -1,0 +1,127 @@
+rules_version = '2';
+
+// KapeQuest Firestore security rules (SDD Section 4.1, "Access rules and privacy").
+//
+// The client reads what it needs and writes only its own preferences,
+// favorites, notification read-state and photo metadata it is allowed to
+// change. XP, levels, roles, stamps, badges, check-ins, quest submissions,
+// ballots, leaderboard totals and weekly results are written only by Cloud
+// Functions (Admin SDK), which bypass these rules.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
+    function onlyChanges(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+    function validName(n) { return n is string && n.size() >= 2 && n.size() <= 30; }
+
+    // ---- Users --------------------------------------------------------------
+    // Created by the onUserCreate / ensureProfile functions. The owner may edit
+    // only display name, avatar, photo default, notification settings and FCM
+    // token: never xp, level, role or counters.
+    match /users/{uid} {
+      allow read: if isSelf(uid) || isAdmin();
+      allow create, delete: if false;
+      allow update: if isSelf(uid)
+        && onlyChanges(['displayName', 'avatarUrl', 'defaultPhotoPublic', 'notifPrefs', 'fcmToken', 'updatedAt'])
+        && (!('displayName' in request.resource.data) || validName(request.resource.data.displayName))
+        && (!('defaultPhotoPublic' in request.resource.data) || request.resource.data.defaultPhotoPublic is bool)
+        && (!('notifPrefs' in request.resource.data) || request.resource.data.notifPrefs is map)
+        && (!('avatarUrl' in request.resource.data) || request.resource.data.avatarUrl == null
+            || request.resource.data.avatarUrl is string);
+
+      // Stamps and badges: owner reads, server writes.
+      match /stamps/{cafeId} {
+        allow read: if isSelf(uid) || isAdmin();
+        allow write: if false;
+      }
+      match /badges/{badgeId} {
+        allow read: if isSelf(uid) || isAdmin();
+        allow write: if false;
+      }
+      // Favorites: owner reads and writes.
+      match /favorites/{cafeId} {
+        allow read, delete: if isSelf(uid);
+        allow create, update: if isSelf(uid)
+          && request.resource.data.keys().hasOnly(['savedAt', 'cafeName'])
+          && request.resource.data.savedAt == request.time;
+      }
+      // In-app notifications: server writes; owner may only mark read or delete.
+      match /notifications/{id} {
+        allow read, delete: if isSelf(uid);
+        allow update: if isSelf(uid) && onlyChanges(['read']) && request.resource.data.read is bool;
+        allow create: if false;
+      }
+    }
+
+    // ---- Catalogue: everyone signed in reads, admins write -----------------
+    match /cafes/{cafeId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+    match /quests/{questId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+    match /badges/{badgeId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // ---- Server-written records --------------------------------------------
+    match /checkins/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow write: if false;
+    }
+    match /submissions/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow write: if false;
+    }
+    match /ballots/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow write: if false;
+    }
+    match /leaderboard/{weekId} {
+      allow read: if signedIn();
+      allow write: if false;
+      match /cafes/{cafeId} {
+        allow read: if signedIn();
+        allow write: if false;
+      }
+    }
+    match /weeklyResults/{weekId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // ---- Quest photos --------------------------------------------------------
+    // Public, unhidden photos are visible to everyone signed in; private or
+    // hidden photos only to the owner and admins. Visibility changes, deletes
+    // and moderation go through Cloud Functions so Storage stays in step.
+    match /photos/{photoId} {
+      allow read: if signedIn() && (
+        (resource.data.visibility == 'public' && resource.data.hidden == false)
+        || resource.data.uid == request.auth.uid
+        || isAdmin());
+      allow write: if false;
+    }
+
+    // Reports are filed through the reportPhoto function (one per user per
+    // photo); only admins read them.
+    match /reports/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /moderationLog/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

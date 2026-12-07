@@ -128,7 +128,7 @@ class _StampShelf extends StatelessWidget {
             padding: Space.page,
             gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 120,
-              mainAxisExtent: 128,
+              mainAxisExtent: 140,
               crossAxisSpacing: Space.sm,
               mainAxisSpacing: Space.sm,
             ),

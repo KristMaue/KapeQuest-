@@ -6,6 +6,10 @@
 //   flutterfire configure --project=<your-firebase-project-id>
 //
 // to overwrite this file with your real project's options.
+//
+// The apiKey below is a fake in the right format (AIza + 35 characters):
+// the Android Firebase SDK refuses keys that don't look real, even when
+// talking to emulators. It grants access to nothing.
 // See docs/SETUP.md.
 // ignore_for_file: type=lint
 
@@ -25,7 +29,7 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'demo-api-key',
+    apiKey: 'AIzaSyDemoKeyForLocalEmulatorsOnly00000',
     appId: '1:000000000000:android:0000000000000000',
     messagingSenderId: '000000000000',
     projectId: 'demo-kapequest',
@@ -33,7 +37,7 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'demo-api-key',
+    apiKey: 'AIzaSyDemoKeyForLocalEmulatorsOnly00000',
     appId: '1:000000000000:ios:0000000000000000',
     messagingSenderId: '000000000000',
     projectId: 'demo-kapequest',

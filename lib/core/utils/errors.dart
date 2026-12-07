@@ -1,10 +1,15 @@
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 
 /// Turns any error into a sentence a user can act on. Cloud Functions already
 /// return plain-language messages (e.g. "Move closer to the café"), so those
 /// pass through unchanged.
 String friendlyError(Object error) {
+  if (kDebugMode) {
+    final detail = error is FirebaseException ? ' [${error.plugin}/${error.code}] ${error.message}' : '';
+    debugPrint('friendlyError: ${error.runtimeType}$detail${error is FirebaseFunctionsException ? ' details=${error.details}' : ''}');
+  }
   if (error is FirebaseFunctionsException) {
     return switch (error.code) {
       'unavailable' || 'deadline-exceeded' => 'Couldn’t reach KapeQuest. Check your connection and try again.',
@@ -12,7 +17,9 @@ String friendlyError(Object error) {
       'internal' => 'Something went wrong on our side. Please try again.',
       'not-found' when (error.message ?? '').toLowerCase() == 'not found' =>
         'This feature isn’t deployed on the server yet (Cloud Functions missing).',
-      _ => error.message ?? 'Something went wrong. Please try again.',
+      // 'unknown' carries raw platform text (Java exceptions), not a server message.
+      'unknown' => 'Something went wrong. Please try again.',
+      _ => _readable(error.message) ?? 'Something went wrong. Please try again.',
     };
   }
   if (error is FirebaseException) {
@@ -23,7 +30,7 @@ String friendlyError(Object error) {
         'A database index is still building. Try again in a few minutes.',
       'object-not-found' => 'That file no longer exists.',
       'canceled' => 'Cancelled.',
-      _ => error.message ?? 'Something went wrong. Please try again.',
+      _ => _readable(error.message) ?? 'Something went wrong. Please try again.',
     };
   }
   if (error is AppException) return error.message;
@@ -42,3 +49,11 @@ class AppException implements Exception {
 bool isAccessDenied(Object e) =>
     e is FirebaseException && (e.code == 'unauthorized' || e.code == 'permission-denied' || e.code == 'object-not-found');
 
+
+/// Null when [message] is raw platform text (a Java/Kotlin/iOS exception)
+/// rather than something written for people.
+String? _readable(String? message) {
+  if (message == null || message.trim().isEmpty) return null;
+  final raw = RegExp(r'(java|kotlin|android|com\.google|NSError|Exception:)', caseSensitive: false);
+  return raw.hasMatch(message) ? null : message;
+}

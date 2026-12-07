@@ -1,0 +1,7 @@
+{
+  "USE_EMULATORS": true,
+  "EMULATOR_HOST": "10.0.2.2",
+  "FUNCTIONS_REGION": "asia-southeast1",
+  "GOOGLE_SERVER_CLIENT_ID": "",
+  "MAPS_CONFIGURED": false
+}

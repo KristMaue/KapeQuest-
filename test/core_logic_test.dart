@@ -1,0 +1,173 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kapequest/core/routing/redirect.dart';
+import 'package:kapequest/core/routing/routes.dart';
+import 'package:kapequest/core/utils/geo.dart';
+import 'package:kapequest/core/utils/week.dart';
+import 'package:kapequest/features/discovery/application/cafe_service.dart';
+import 'package:kapequest/features/discovery/application/location_service.dart';
+import 'package:kapequest/features/discovery/data/cafe_repository.dart';
+import 'package:kapequest/shared/models/cafe.dart';
+import 'package:kapequest/shared/models/community.dart';
+import 'package:kapequest/shared/models/levels.dart';
+
+void main() {
+  group('Levels (SDD Appendix B)', () {
+    test('thresholds and titles', () {
+      expect(Levels.forXp(0).title, 'Coffee Curious');
+      expect(Levels.forXp(99).level, 1);
+      expect(Levels.forXp(100).title, 'Bean Seeker');
+      expect(Levels.forXp(300).title, 'Café Hopper');
+      expect(Levels.forXp(600).title, 'Barista Master');
+      expect(Levels.forXp(1000).title, 'Roast Ranger');
+      expect(Levels.forXp(1600).title, 'Cebu Coffee Legend');
+      expect(Levels.next(1600), isNull);
+    });
+
+    test('XP rewards', () {
+      expect(XpRewards.firstCheckIn, 20);
+      expect(XpRewards.questCompleted, 50);
+      expect(XpRewards.returnVisitQuest, 30);
+      expect(XpRewards.comboQuest, 100);
+    });
+  });
+
+  group('PhWeek (Asia/Manila, UTC+8)', () {
+    test('week rolls over at Monday 00:00 PHT, not UTC', () {
+      expect(PhWeek.weekId(DateTime.utc(2026, 12, 6, 15, 59)), '2026-W49'); // Sun 23:59 PHT
+      expect(PhWeek.weekId(DateTime.utc(2026, 12, 6, 16, 0)), '2026-W50'); // Mon 00:00 PHT
+      expect(PhWeek.previousWeekId(DateTime.utc(2026, 12, 7)), '2026-W49');
+    });
+
+    test('ISO year boundary', () {
+      expect(PhWeek.weekId(DateTime.utc(2027, 1, 1, 4)), '2026-W53');
+      expect(PhWeek.weekId(DateTime.utc(2027, 1, 4, 4)), '2027-W01');
+    });
+
+    test('voting closes Sunday 11:59 PM PHT', () {
+      final close = PhWeek.votingClosesAt(DateTime.utc(2026, 12, 8));
+      expect(close, DateTime.utc(2026, 12, 13, 15, 59));
+      expect(PhWeek.isVotingOpen(DateTime.utc(2026, 12, 13, 15, 58)), isTrue);
+      expect(PhWeek.isVotingOpen(DateTime.utc(2026, 12, 13, 15, 59, 30)), isFalse);
+    });
+
+    test('day key uses PHT date', () {
+      expect(PhWeek.dayKey(DateTime.utc(2026, 12, 7, 17)), '2026-12-08');
+    });
+  });
+
+  group('Geo', () {
+    test('distance', () {
+      expect(Geo.distanceMeters(10, 123, 11, 123), closeTo(111195, 50));
+      expect(Geo.distanceMeters(10.3, 123.9, 10.3, 123.9), 0);
+    });
+
+    test('geohash matches the reference encoding', () {
+      expect(Geo.geohash(57.64911, 10.40744, precision: 11), 'u4pruydqqvj');
+    });
+
+    test('neighbour cells cover the 3x3 block', () {
+      final cells = GeohashCells.withNeighbours('u4pru');
+      expect(cells, hasLength(9));
+      expect(cells, contains('u4pru'));
+      expect(cells.toSet(), hasLength(9));
+    });
+  });
+
+  group('Café hours and filters', () {
+    // 2026-12-07 is a Monday.
+    DateTime pht(int day, int h, [int m = 0]) => DateTime.utc(2026, 12, day, h, m).subtract(const Duration(hours: 8));
+    const overnight = Cafe(id: 'a', name: 'Night Brew', hours: {1: DayHours(18 * 60, 2 * 60)}, amenities: {Amenity.wifi});
+    const day = Cafe(id: 'b', name: 'Day Cup', hours: {1: DayHours(7 * 60, 22 * 60)}, amenities: {Amenity.quiet, Amenity.outlets});
+    const allDay = Cafe(id: 'c', name: 'Always Open', is24h: true);
+
+    test('regular and overnight hours in PHT', () {
+      expect(day.isOpenAt(pht(7, 7)), isTrue);
+      expect(day.isOpenAt(pht(7, 22)), isFalse);
+      expect(overnight.isOpenAt(pht(7, 23)), isTrue);
+      expect(overnight.isOpenAt(pht(8, 1, 30)), isTrue); // Tuesday early morning, from Monday's hours
+      expect(overnight.isOpenAt(pht(8, 2)), isFalse);
+      expect(allDay.isOpenAt(pht(9, 4)), isTrue);
+    });
+
+    test('filters combine with AND', () {
+      final now = pht(7, 12);
+      expect(day.matches({AmenityFilter.quiet, AmenityFilter.outlets, AmenityFilter.openNow}, now), isTrue);
+      expect(day.matches({AmenityFilter.wifi}, now), isFalse);
+      expect(allDay.matches({AmenityFilter.open24}, now), isTrue);
+      expect(overnight.matches({AmenityFilter.openNow}, now), isFalse);
+    });
+
+    test('search ignores case and accents', () {
+      const c = Cafe(id: 'd', name: 'Café Niño', address: 'IT Park, Lahug');
+      expect(c.matchesQuery('cafe nino'), isTrue);
+      expect(c.matchesQuery('lahug'), isTrue);
+      expect(c.matchesQuery('mandaue'), isFalse);
+    });
+  });
+
+  group('Recommendation order', () {
+    Cafe cafe(String id, double lat) => Cafe(id: id, name: id, lat: lat, lng: 123.9, is24h: true);
+    final cafes = [cafe('near', 10.30), cafe('far', 10.40), cafe('ranked2', 10.50), cafe('ranked1', 10.60), cafe('winner', 10.70)];
+    const me = UserLocation(lat: 10.30, lng: 123.9);
+
+    test('Café of the Week, then weekly ranking, then distance', () {
+      final out = CafeService.recommend(
+        cafes: cafes,
+        filters: const {},
+        query: '',
+        now: DateTime.utc(2026, 12, 7),
+        location: me,
+        cafeOfWeekId: 'winner',
+        weeklyTop: const [
+          LeaderboardEntry(cafeId: 'ranked1', cafeName: 'ranked1', points: 20, voterCount: 4),
+          LeaderboardEntry(cafeId: 'ranked2', cafeName: 'ranked2', points: 9, voterCount: 3),
+        ],
+      );
+      expect(out.map((v) => v.cafe.id), ['winner', 'ranked1', 'ranked2', 'near', 'far']);
+      expect(out[1].weeklyRank, 1);
+    });
+
+    test('filters and search still apply to featured cafés', () {
+      final out = CafeService.recommend(
+        cafes: cafes,
+        filters: const {AmenityFilter.wifi},
+        query: '',
+        now: DateTime.utc(2026, 12, 7),
+        cafeOfWeekId: 'winner',
+      );
+      expect(out, isEmpty);
+    });
+  });
+
+  test('ballot points are 5..1 by rank', () {
+    const b = Ballot(weekId: '2026-W50', rankings: ['a', 'b', 'c', 'd', 'e']);
+    expect([for (final id in ['a', 'b', 'c', 'd', 'e', 'x']) b.points(id)], [5, 4, 3, 2, 1, 0]);
+  });
+
+  group('Route guard', () {
+    const signedOut = RouteGuardState(onboardingSeen: true, authResolved: true, signedIn: false, needsVerification: false);
+    const unverified = RouteGuardState(onboardingSeen: true, authResolved: true, signedIn: true, needsVerification: true);
+    const explorer = RouteGuardState(onboardingSeen: true, authResolved: true, signedIn: true, needsVerification: false, isAdmin: false);
+    const admin = RouteGuardState(onboardingSeen: true, authResolved: true, signedIn: true, needsVerification: false, isAdmin: true);
+
+    test('first launch shows onboarding', () {
+      const fresh = RouteGuardState(onboardingSeen: false, authResolved: true, signedIn: false, needsVerification: false);
+      expect(resolveRedirect(Routes.explore, fresh), Routes.onboarding);
+    });
+
+    test('signed-out users go to sign in', () {
+      expect(resolveRedirect(Routes.map, signedOut), Routes.signIn);
+      expect(resolveRedirect(Routes.signUp, signedOut), isNull);
+    });
+
+    test('unverified email is held at verification', () {
+      expect(resolveRedirect(Routes.leaderboard, unverified), Routes.verifyEmail);
+    });
+
+    test('admin area requires the admin claim', () {
+      expect(resolveRedirect(Routes.adminCafes, explorer), Routes.explore);
+      expect(resolveRedirect(Routes.adminCafes, admin), isNull);
+      expect(resolveRedirect(Routes.cafe('x'), explorer), isNull);
+    });
+  });
+}

@@ -1,0 +1,47 @@
+rules_version = '2';
+
+// KapeQuest Storage rules.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
+    function isImage(maxKb) {
+      return request.resource.contentType.matches('image/.*')
+        && request.resource.size < maxKb * 1024;
+    }
+
+    // Profile pictures: owner writes, signed-in users read.
+    match /avatars/{uid}/{file} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == uid && isImage(1024);
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Café cover photos: admins upload, everyone signed in reads.
+    match /cafes/{cafeId}/{file} {
+      allow read: if signedIn();
+      allow write, delete: if isAdmin() && (request.resource == null || isImage(5120));
+    }
+
+    // Quest photos: the owner uploads one compressed JPEG (500 KB target,
+    // 520 KB hard cap) taken with the in-app camera; submitQuest verifies it.
+    // Reading follows the photo's visibility in Firestore (cross-service rule).
+    match /quest_photos/{uid}/{photoFile} {
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.contentType == 'image/jpeg'
+        && request.resource.size <= 520 * 1024
+        && request.resource.metadata.source == 'in_app_camera';
+      allow update, delete: if false; // managed by Cloud Functions
+      allow read: if signedIn() && (
+        request.auth.uid == uid
+        || isAdmin()
+        || (firestore.exists(/databases/(default)/documents/photos/$(photoFile.split('\\.')[0]))
+            && firestore.get(/databases/(default)/documents/photos/$(photoFile.split('\\.')[0])).data.visibility == 'public'
+            && firestore.get(/databases/(default)/documents/photos/$(photoFile.split('\\.')[0])).data.hidden == false));
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

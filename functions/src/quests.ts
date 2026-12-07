@@ -277,7 +277,8 @@ export const submitQuest = onCall({ region: REGION, enforceAppCheck }, async (re
   await notifyUser(uid, "rewards", {
     type: "quest",
     title: outcome.returnVisit ? "Return-visit quest complete" : "Gold stamp earned!",
-    body: `${quest.title} at ${cafe.name}. +${outcome.xp} XP`,
+    // Quest titles are sentences ("Photograph your cup's reflection."): drop the end mark so " at <café>" reads naturally.
+    body: `${String(quest.title ?? "Quest").replace(/[.!?]+\s*$/, "")} at ${cafe.name}. +${outcome.xp} XP`,
     cafeId,
   });
   for (const b of outcome.earned) {

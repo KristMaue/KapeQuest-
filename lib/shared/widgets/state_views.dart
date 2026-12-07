@@ -94,13 +94,21 @@ class ErrorView extends StatelessWidget {
 
 /// Inline banner for errors or notices inside forms and sheets.
 class InlineNotice extends StatelessWidget {
-  const InlineNotice({super.key, required this.message, this.isError = true});
+  const InlineNotice({super.key, required this.message, this.isError = true}) : isInfo = false;
+
+  /// Neutral notice for things that are neither a failure nor a success,
+  /// e.g. a feature that needs configuration before it works.
+  const InlineNotice.info({super.key, required this.message})
+      : isError = false,
+        isInfo = true;
+
   final String message;
   final bool isError;
+  final bool isInfo;
 
   @override
   Widget build(BuildContext context) {
-    final color = isError ? AppColors.error : AppColors.success;
+    final color = isInfo ? AppColors.inkMuted : (isError ? AppColors.error : AppColors.success);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(Space.sm),
@@ -112,7 +120,7 @@ class InlineNotice extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(isError ? Icons.error_outline : Icons.check_circle_outline, color: color, size: 18),
+          Icon(isInfo ? Icons.info_outline : (isError ? Icons.error_outline : Icons.check_circle_outline), color: color, size: 18),
           const SizedBox(width: Space.xs),
           Expanded(child: Text(message, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: color))),
         ],

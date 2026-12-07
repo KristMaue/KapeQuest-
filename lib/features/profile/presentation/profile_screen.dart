@@ -140,7 +140,8 @@ class _Stats extends ConsumerWidget {
           ]),
         );
     return KqCard(
-      child: Row(children: [
+      // Top-aligned so the numbers line up even though some labels wrap to two lines.
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         stat('${stamps.length}', 'CAFÉS\nVISITED'),
         stat('$gold', 'GOLD\nSTAMPS'),
         stat('$badges', 'BADGES'),

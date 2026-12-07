@@ -1,4 +1,3 @@
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -209,8 +208,7 @@ class _NotificationsCardState extends ConsumerState<_NotificationsCard> {
         if (!svc.pushAvailable)
           const Padding(
             padding: EdgeInsets.all(Space.md),
-            child: InlineNotice(
-              isError: false,
+            child: InlineNotice.info(
               message: 'Push notifications need a real Firebase project (not the emulator). Your in-app inbox still works.',
             ),
           )
@@ -276,7 +274,7 @@ class _AccountCard extends ConsumerWidget {
     } catch (e) {
       if (context.mounted) {
         Navigator.of(context, rootNavigator: true).pop();
-        final msg = e is AuthFailure ? e.message : (e is FirebaseFunctionsException ? friendlyError(e) : friendlyError(e));
+        final msg = e is AuthFailure ? e.message : friendlyError(e);
         if (msg.isNotEmpty) showSnack(context, msg, error: true);
       }
     }

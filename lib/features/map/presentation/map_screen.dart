@@ -22,10 +22,12 @@ import '../../../shared/widgets/cafe_widgets.dart';
 import '../../../shared/widgets/celebrate.dart';
 import '../../../shared/widgets/filter_chip_bar.dart';
 import '../../../shared/widgets/state_views.dart';
+import '../../checkin/check_in_service.dart';
 import '../../discovery/application/cafe_service.dart';
 import '../../discovery/application/location_service.dart';
 import '../../explore/presentation/widgets/cafe_card.dart';
 import '../../passport/application/passport_services.dart';
+import '../../quests/application/quest_service.dart';
 import 'widgets/map_pins.dart';
 
 /// Cebu City centre, used until the user's location is known.
@@ -430,6 +432,9 @@ class _SelectedCafeCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final cafe = view.cafe;
     final hasQuest = cafe.activeQuestId != null;
+    final checkedIn = ref.watch(checkedInTodayProvider(cafe.id)).value ?? false;
+    final session = ref.watch(activeQuestProvider);
+    final questRunning = session != null && session.cafeId == cafe.id && !session.expired;
     return Container(
       padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
@@ -501,9 +506,9 @@ class _SelectedCafeCard extends ConsumerWidget {
             children: [
               Expanded(
                 child: _ActionPill(
-                  label: 'Check In',
+                  label: checkedIn ? 'Checked in' : 'Check In',
                   icon: 'assets/figma/checkin.svg',
-                  dark: true,
+                  dark: !checkedIn,
                   // GPS check-in is verified on the café page.
                   onTap: () => context.push(Routes.cafe(cafe.id)),
                 ),
@@ -513,7 +518,11 @@ class _SelectedCafeCard extends ConsumerWidget {
                 child: _ActionPill(
                   label: 'Quest',
                   icon: 'assets/figma/camera.svg',
-                  onTap: hasQuest ? () => context.push(Routes.questCamera(cafe.id)) : null,
+                  // The camera only works for a running quest; otherwise the café
+                  // page shows the quest rules and the Start Quest button.
+                  onTap: hasQuest
+                      ? () => context.push(questRunning ? Routes.questCamera(cafe.id) : Routes.cafe(cafe.id))
+                      : null,
                   disabledHint: 'No quest this week',
                 ),
               ),
@@ -570,7 +579,9 @@ class _ActionPill extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                SvgPicture.asset(icon, width: 16, height: 16),
+                // Light pills tint the icon ink so the white check-in pin stays visible.
+                SvgPicture.asset(icon,
+                    width: 16, height: 16, colorFilter: dark ? null : const ColorFilter.mode(AppColors.ink, BlendMode.srcIn)),
                 const SizedBox(width: 4),
                 Text(label,
                     style: TextStyle(

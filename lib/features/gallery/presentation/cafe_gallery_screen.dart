@@ -11,6 +11,7 @@ import '../../../shared/models/passport.dart';
 import '../../../shared/widgets/media.dart';
 import '../../../shared/widgets/state_views.dart';
 import '../../../shared/widgets/sub_header.dart';
+import '../../authentication/application/auth_providers.dart';
 import '../../discovery/application/cafe_service.dart';
 import '../gallery_service.dart';
 import 'photo_viewer.dart';
@@ -125,6 +126,8 @@ class _PhotoCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final handle = '@${photo.ownerName.trim().toLowerCase().replaceAll(RegExp(r'\s+'), '_')}';
+    // The server refuses reports on your own photo; owners manage theirs in the viewer.
+    final mine = ref.watch(authStateProvider).value?.uid == photo.uid;
     return Material(
       color: AppColors.surface,
       shape: RoundedRectangleBorder(borderRadius: Radii.card, side: const BorderSide(color: AppColors.latte)),
@@ -164,13 +167,14 @@ class _PhotoCard extends ConsumerWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: AppColors.inkMuted)),
                   ),
-                  IconButton(
-                    tooltip: 'Report photo',
-                    constraints: const BoxConstraints.tightFor(width: 36, height: 36),
-                    padding: EdgeInsets.zero,
-                    icon: SvgPicture.asset('assets/figma/flag.svg', width: 18, height: 18),
-                    onPressed: () => showReportDialog(context, ref, photo.id),
-                  ),
+                  if (!mine)
+                    IconButton(
+                      tooltip: 'Report photo',
+                      constraints: const BoxConstraints.tightFor(width: 36, height: 36),
+                      padding: EdgeInsets.zero,
+                      icon: SvgPicture.asset('assets/figma/flag.svg', width: 18, height: 18),
+                      onPressed: () => showReportDialog(context, ref, photo.id),
+                    ),
                 ],
               ),
             ),

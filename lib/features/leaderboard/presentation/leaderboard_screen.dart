@@ -261,6 +261,7 @@ class _PodiumColumn extends StatelessWidget {
     final area = cafe == null ? null : cafeArea(cafe!.address);
 
     final block = Container(
+      width: double.infinity,
       height: first ? 104 : 76,
       decoration: BoxDecoration(
         color: first ? AppColors.roast : AppColors.surface,
@@ -321,7 +322,7 @@ class _PodiumColumn extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(cafe?.name ?? e.cafeName,
-                maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.ink)),
+                maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, height: 1.25, fontWeight: FontWeight.w600, color: AppColors.ink)),
             Text('${e.points} pts', style: const TextStyle(fontFamily: AppTypography.mono, fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.inkMuted)),
             const SizedBox(height: Space.xs),
             block,

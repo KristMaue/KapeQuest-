@@ -10,6 +10,7 @@ import '../../../core/utils/errors.dart';
 import '../../../shared/models/passport.dart';
 import '../../../shared/models/quest.dart';
 import '../../../shared/widgets/celebrate.dart';
+import '../../../shared/widgets/dialog_text_controllers.dart';
 import '../../../shared/widgets/kq_button.dart';
 import '../../../shared/widgets/media.dart';
 import '../../../shared/widgets/section_header.dart';
@@ -320,51 +321,51 @@ class AdminBadgesScreen extends ConsumerWidget {
   const AdminBadgesScreen({super.key});
 
   Future<void> _edit(BuildContext context, WidgetRef ref, BadgeDef? b) async {
-    final id = TextEditingController(text: b?.id ?? '');
-    final name = TextEditingController(text: b?.name ?? '');
-    final desc = TextEditingController(text: b?.description ?? '');
     var rarity = b?.rarity ?? 'common';
     var icon = b?.icon.isNotEmpty == true ? b!.icon : 'star';
     final saved = await showDialog<BadgeDef>(
       context: context,
-      builder: (d) => StatefulBuilder(
-        builder: (d, setState) => AlertDialog(
-          title: Text(b == null ? 'New badge' : 'Edit badge', style: AppTypography.title),
-          content: SingleChildScrollView(
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              TextField(controller: id, enabled: b == null, decoration: const InputDecoration(labelText: 'Badge id (e.g. latte_lover)')),
-              TextField(controller: name, decoration: const InputDecoration(labelText: 'Name')),
-              TextField(controller: desc, decoration: const InputDecoration(labelText: 'Description'), maxLines: 2),
-              DropdownButtonFormField<String>(
-                initialValue: rarity,
-                decoration: const InputDecoration(labelText: 'Rarity'),
-                items: const [DropdownMenuItem(value: 'common', child: Text('Common')), DropdownMenuItem(value: 'rare', child: Text('Rare'))],
-                onChanged: (v) => setState(() => rarity = v!),
+      builder: (d) => DialogTextControllers(
+        initialTexts: [b?.id ?? '', b?.name ?? '', b?.description ?? ''],
+        builder: (d, ctrl) {
+          final [id, name, desc] = ctrl;
+          return StatefulBuilder(
+            builder: (d, setState) => AlertDialog(
+              title: Text(b == null ? 'New badge' : 'Edit badge', style: AppTypography.title),
+              content: SingleChildScrollView(
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  TextField(controller: id, enabled: b == null, decoration: const InputDecoration(labelText: 'Badge id (e.g. latte_lover)')),
+                  TextField(controller: name, decoration: const InputDecoration(labelText: 'Name')),
+                  TextField(controller: desc, decoration: const InputDecoration(labelText: 'Description'), maxLines: 2),
+                  DropdownButtonFormField<String>(
+                    initialValue: rarity,
+                    decoration: const InputDecoration(labelText: 'Rarity'),
+                    items: const [DropdownMenuItem(value: 'common', child: Text('Common')), DropdownMenuItem(value: 'rare', child: Text('Rare'))],
+                    onChanged: (v) => setState(() => rarity = v!),
+                  ),
+                  DropdownButtonFormField<String>(
+                    initialValue: BadgeIcon.iconKeys.contains(icon) ? icon : 'star',
+                    decoration: const InputDecoration(labelText: 'Icon'),
+                    items: [for (final k in BadgeIcon.iconKeys) DropdownMenuItem(value: k, child: Text(k))],
+                    onChanged: (v) => setState(() => icon = v!),
+                  ),
+                ]),
               ),
-              DropdownButtonFormField<String>(
-                initialValue: BadgeIcon.iconKeys.contains(icon) ? icon : 'star',
-                decoration: const InputDecoration(labelText: 'Icon'),
-                items: [for (final k in BadgeIcon.iconKeys) DropdownMenuItem(value: k, child: Text(k))],
-                onChanged: (v) => setState(() => icon = v!),
-              ),
-            ]),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(d), child: const Text('Cancel')),
-            TextButton(
-              onPressed: () {
-                if (!RegExp(r'^[a-z0-9_]{3,40}$').hasMatch(id.text.trim()) || name.text.trim().isEmpty) return;
-                Navigator.pop(d, BadgeDef(id: id.text.trim(), name: name.text.trim(), description: desc.text.trim(), rarity: rarity, icon: icon));
-              },
-              child: const Text('Save'),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(d), child: const Text('Cancel')),
+                TextButton(
+                  onPressed: () {
+                    if (!RegExp(r'^[a-z0-9_]{3,40}$').hasMatch(id.text.trim()) || name.text.trim().isEmpty) return;
+                    Navigator.pop(d, BadgeDef(id: id.text.trim(), name: name.text.trim(), description: desc.text.trim(), rarity: rarity, icon: icon));
+                  },
+                  child: const Text('Save'),
+                ),
+              ],
             ),
-          ],
-        ),
+          );
+        },
       ),
     );
-    for (final c in [id, name, desc]) {
-      c.dispose();
-    }
     if (saved == null || !context.mounted) return;
     try {
       await ref.read(adminServiceProvider).saveBadge(saved.id, saved);

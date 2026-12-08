@@ -63,6 +63,26 @@ Sign out and back in so the new claim loads. **Profile → Admin** then appears.
 
 **Testing GPS check-in on an emulator:** set the emulator's location to a café's coordinates (Extended controls → Location). The Android emulator's simulated location is normally not flagged as mocked. A phone running a mock-location app is flagged, and the server rejects the check-in, as the SDD requires.
 
+### Use the emulators from anywhere with Tailscale (free, no card)
+
+Without the Blaze plan, the emulators on your PC are the backend. [Tailscale](https://tailscale.com) puts your PC and phones on one private network, so the app reaches the emulators over any Wi-Fi or mobile data. Your PC must be on with the emulators running.
+
+1. Install Tailscale on the PC and on each phone, and sign in to the same Tailscale account. Testers using their own account can be given access with **Share** on your PC in the [admin console](https://login.tailscale.com/admin/machines).
+2. Find the PC's Tailscale IP (it starts with `100.`): run `tailscale ip -4`, or open the Tailscale tray icon.
+3. Allow the phones through Windows Firewall, only from Tailscale addresses. Run once in PowerShell **as administrator**:
+   ```powershell
+   New-NetFirewallRule -DisplayName "KapeQuest emulators (Tailscale)" -Direction Inbound -Protocol TCP -LocalPort 9099,8080,9199,5001 -RemoteAddress 100.64.0.0/10 -Action Allow
+   ```
+4. Set `"EMULATOR_HOST": "<tailscale-ip>"` in `env/dev.json`.
+5. Start the emulators and keep their data between restarts:
+   ```bash
+   firebase emulators:start --import=./emulator-data --export-on-exit
+   ```
+   The first time, `emulator-data/` doesn't exist yet, so `--import` fails. Start with `firebase emulators:start --export-on-exit=./emulator-data`, seed the data, then stop with Ctrl+C to save it. Use the full command from then on.
+6. Run on a connected phone with `flutter run --dart-define-from-file=env/dev.json`, or build an APK for testers with `flutter build apk --debug --dart-define-from-file=env/dev.json`. Use a **debug** build: release builds block the plain-HTTP connections the emulators use.
+
+To check the connection, open `http://<tailscale-ip>:9099` in the phone's browser with Tailscale on. It should answer with a short JSON message from the Auth emulator.
+
 ## 4. Connect a real Firebase project
 
 1. Create a project in the [Firebase console](https://console.firebase.google.com). Upgrade it to the **Blaze** plan; Cloud Functions and scheduled jobs require it.

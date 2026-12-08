@@ -146,6 +146,12 @@ class AuthRepository {
       if (e.code == GoogleSignInExceptionCode.canceled) {
         throw const AuthFailure('', cancelled: true);
       }
+      // Not a user error: the build has no Google client set up yet.
+      if (e.code == GoogleSignInExceptionCode.clientConfigurationError ||
+          e.code == GoogleSignInExceptionCode.providerConfigurationError) {
+        throw const AuthFailure(
+            'Google sign-in isn’t set up for this build yet (see GOOGLE_SERVER_CLIENT_ID in docs/SETUP.md). Use email and password for now.');
+      }
       throw AuthFailure('Google sign-in failed (${e.code.name}).');
     } on FirebaseAuthException catch (e) {
       throw mapFirebaseError(e);

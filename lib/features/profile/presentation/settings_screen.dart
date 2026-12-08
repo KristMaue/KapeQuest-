@@ -11,6 +11,7 @@ import '../../../core/utils/errors.dart';
 import '../../../core/utils/validators.dart';
 import '../../../shared/models/app_user.dart';
 import '../../../shared/widgets/celebrate.dart';
+import '../../../shared/widgets/dialog_text_controllers.dart';
 import '../../../shared/widgets/kq_card.dart';
 import '../../../shared/widgets/media.dart';
 import '../../../shared/widgets/section_header.dart';
@@ -97,28 +98,29 @@ class _ProfileCardState extends ConsumerState<_ProfileCard> {
   bool _uploading = false;
 
   Future<void> _editName() async {
-    final controller = TextEditingController(text: widget.user.displayName);
     final formKey = GlobalKey<FormState>();
     final name = await showDialog<String>(
       context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Display name', style: AppTypography.title),
-        content: Form(
-          key: formKey,
-          child: TextFormField(controller: controller, autofocus: true, maxLength: 30, validator: Validators.displayName),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancel')),
-          TextButton(
-            onPressed: () {
-              if (formKey.currentState!.validate()) Navigator.pop(c, controller.text.trim());
-            },
-            child: const Text('Save'),
+      builder: (c) => DialogTextControllers(
+        initialTexts: [widget.user.displayName],
+        builder: (c, ctrl) => AlertDialog(
+          title: const Text('Display name', style: AppTypography.title),
+          content: Form(
+            key: formKey,
+            child: TextFormField(controller: ctrl[0], autofocus: true, maxLength: 30, validator: Validators.displayName),
           ),
-        ],
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancel')),
+            TextButton(
+              onPressed: () {
+                if (formKey.currentState!.validate()) Navigator.pop(c, ctrl[0].text.trim());
+              },
+              child: const Text('Save'),
+            ),
+          ],
+        ),
       ),
     );
-    controller.dispose();
     if (name == null || name == widget.user.displayName || !mounted) return;
     await SettingsScreen._save(context, () => ref.read(profileRepositoryProvider).setDisplayName(widget.user.uid, name), success: 'Name updated.');
   }
@@ -281,19 +283,20 @@ class _AccountCard extends ConsumerWidget {
   }
 
   Future<String?> _askPassword(BuildContext context) async {
-    final c = TextEditingController();
     final pw = await showDialog<String>(
       context: context,
-      builder: (d) => AlertDialog(
-        title: const Text('Confirm your password', style: AppTypography.title),
-        content: TextField(controller: c, obscureText: true, autofocus: true, decoration: const InputDecoration(labelText: 'Password')),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(d), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(d, c.text), child: const Text('Continue')),
-        ],
+      builder: (d) => DialogTextControllers(
+        initialTexts: const [''],
+        builder: (d, ctrl) => AlertDialog(
+          title: const Text('Confirm your password', style: AppTypography.title),
+          content: TextField(controller: ctrl[0], obscureText: true, autofocus: true, decoration: const InputDecoration(labelText: 'Password')),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(d), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.pop(d, ctrl[0].text), child: const Text('Continue')),
+          ],
+        ),
       ),
     );
-    c.dispose();
     return pw == null || pw.isEmpty ? null : pw;
   }
 

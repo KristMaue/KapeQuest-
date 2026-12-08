@@ -8,6 +8,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/errors.dart';
 import '../../../shared/widgets/celebrate.dart';
+import '../../../shared/widgets/dialog_text_controllers.dart';
 import '../../../shared/widgets/kq_card.dart';
 import '../../../shared/widgets/state_views.dart';
 import '../../authentication/application/auth_providers.dart';
@@ -43,30 +44,31 @@ class AdminHomeScreen extends ConsumerWidget {
   const AdminHomeScreen({super.key});
 
   Future<void> _grant(BuildContext context, WidgetRef ref) async {
-    final c = TextEditingController();
     var makeAdmin = true;
     final email = await showDialog<String>(
       context: context,
-      builder: (d) => StatefulBuilder(
-        builder: (d, setState) => AlertDialog(
-          title: const Text('Manage administrators', style: AppTypography.title),
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
-            TextField(controller: c, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'User email')),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              value: makeAdmin,
-              onChanged: (v) => setState(() => makeAdmin = v),
-              title: Text(makeAdmin ? 'Grant admin' : 'Remove admin'),
-            ),
-          ]),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(d), child: const Text('Cancel')),
-            TextButton(onPressed: () => Navigator.pop(d, c.text.trim()), child: const Text('Apply')),
-          ],
+      builder: (d) => DialogTextControllers(
+        initialTexts: const [''],
+        builder: (d, ctrl) => StatefulBuilder(
+          builder: (d, setState) => AlertDialog(
+            title: const Text('Manage administrators', style: AppTypography.title),
+            content: Column(mainAxisSize: MainAxisSize.min, children: [
+              TextField(controller: ctrl[0], keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'User email')),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                value: makeAdmin,
+                onChanged: (v) => setState(() => makeAdmin = v),
+                title: Text(makeAdmin ? 'Grant admin' : 'Remove admin'),
+              ),
+            ]),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(d), child: const Text('Cancel')),
+              TextButton(onPressed: () => Navigator.pop(d, ctrl[0].text.trim()), child: const Text('Apply')),
+            ],
+          ),
         ),
       ),
     );
-    c.dispose();
     if (email == null || email.isEmpty || !context.mounted) return;
     try {
       await ref.read(adminServiceProvider).setAdmin(email, admin: makeAdmin);

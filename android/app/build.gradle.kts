@@ -14,6 +14,20 @@ val localProps = Properties().apply {
 }
 val mapsApiKey: String = (localProps.getProperty("MAPS_API_KEY") ?: System.getenv("MAPS_API_KEY") ?: "")
 
+// Release signing key: read from android/key.properties (git-ignored; see
+// key.properties.example) or, on CI, from KEYSTORE_* environment variables.
+val keyProps = Properties().apply {
+    val f = rootProject.file("key.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+fun signingValue(prop: String, env: String): String? =
+    keyProps.getProperty(prop)?.takeIf { it.isNotBlank() } ?: System.getenv(env)?.takeIf { it.isNotBlank() }
+val releaseStoreFile = signingValue("storeFile", "KEYSTORE_PATH")
+val releaseStorePassword = signingValue("storePassword", "KEYSTORE_PASSWORD")
+val releaseKeyAlias = signingValue("keyAlias", "KEYSTORE_KEY_ALIAS")
+val releaseKeyPassword = signingValue("keyPassword", "KEYSTORE_KEY_PASSWORD")
+val hasReleaseKey = listOf(releaseStoreFile, releaseStorePassword, releaseKeyAlias, releaseKeyPassword).all { it != null }
+
 android {
     namespace = "com.kapequest.kapequest"
     compileSdk = flutter.compileSdkVersion
@@ -37,11 +51,30 @@ android {
         manifestPlaceholders["mapsApiKey"] = mapsApiKey
     }
 
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                // A relative storeFile is resolved from the android/ folder.
+                storeFile = rootProject.file(releaseStoreFile!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            if (hasReleaseKey) {
+                signingConfig = signingConfigs.getByName("release")
+            } else {
+                // No release key yet: sign with the debug key so `flutter run --release`
+                // still works. The Play Store rejects builds signed this way.
+                if (gradle.startParameter.taskNames.any { it.contains("release", ignoreCase = true) }) {
+                    logger.warn("WARNING: no release key (android/key.properties); signing the release build with the DEBUG key.")
+                }
+                signingConfig = signingConfigs.getByName("debug")
+            }
         }
     }
 }

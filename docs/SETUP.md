@@ -140,7 +140,21 @@ Each user's notification categories (new quests, winner, vote reminder, rewards)
 ## 9. Before release
 
 - Replace the sample cafés with verified ones and set `verified: true` after an on-site visit.
-- Set up an Android release signing config in `android/app/build.gradle.kts`. It currently uses debug keys.
+- Create the Android release (upload) key. Without it, release builds are signed with the debug key, which the Play Store rejects. See below.
 - Change `applicationId` and the iOS bundle id if you aren't using `com.kapequest.kapequest`.
 - Run `flutter analyze`, `flutter test`, and `cd functions && npm test`.
 - Check the Firestore rules in the emulator with real accounts: a regular user, an unverified user, and an admin.
+
+### Android release signing
+
+1. Create the upload keystore once, from the `android/` folder. `keytool` asks for a password and your name or organization. Use the same password for the store and the key.
+   ```bash
+   cd android
+   keytool -genkeypair -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+   ```
+2. Copy `android/key.properties.example` to `android/key.properties` and fill in the passwords.
+3. Build with the same defines as section 4, step 7, for example `flutter build appbundle --dart-define=USE_EMULATORS=false --dart-define=GOOGLE_SERVER_CLIENT_ID=<web-client-id> --dart-define=MAPS_CONFIGURED=true`. The release build is now signed with your key.
+4. Back up `upload-keystore.jks` and its password somewhere safe outside the project, such as a password manager. Both files are git-ignored. If you lose the key, you must ask Google Play to reset it.
+5. Add the release key's SHA-1 and SHA-256 (`cd android && ./gradlew signingReport`) in Firebase → Project settings → Android app. Google sign-in and the Maps key need them too. If you use Play App Signing, also add the **app signing key** fingerprints shown in Play Console → App integrity.
+
+On CI, set `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEYSTORE_KEY_ALIAS` and `KEYSTORE_KEY_PASSWORD` instead of writing `key.properties`.

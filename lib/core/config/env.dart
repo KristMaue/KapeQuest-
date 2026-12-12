@@ -16,7 +16,4 @@ abstract final class Env {
 
   /// Region the Cloud Functions are deployed to (closest to Cebu).
   static const functionsRegion = String.fromEnvironment('FUNCTIONS_REGION', defaultValue: 'asia-southeast1');
-
-  /// Set to true once Google Maps keys are added to the native projects.
-  static const mapsConfigured = bool.fromEnvironment('MAPS_CONFIGURED');
 }

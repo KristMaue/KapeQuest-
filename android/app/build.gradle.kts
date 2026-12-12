@@ -6,14 +6,6 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Secrets stay out of source control: read from android/local.properties
-// (git-ignored) or the environment on CI.
-val localProps = Properties().apply {
-    val f = rootProject.file("local.properties")
-    if (f.exists()) f.inputStream().use { load(it) }
-}
-val mapsApiKey: String = (localProps.getProperty("MAPS_API_KEY") ?: System.getenv("MAPS_API_KEY") ?: "")
-
 // Release signing key: read from android/key.properties (git-ignored; see
 // key.properties.example) or, on CI, from KEYSTORE_* environment variables.
 val keyProps = Properties().apply {
@@ -48,7 +40,6 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        manifestPlaceholders["mapsApiKey"] = mapsApiKey
     }
 
     signingConfigs {

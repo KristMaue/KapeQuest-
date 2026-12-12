@@ -72,8 +72,6 @@
 	<string>KapeQuest uses the camera to take your quest photos inside the café.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Choose a profile picture from your photo library.</string>
-	<key>GMSApiKey</key>
-	<string>$(MAPS_API_KEY)</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>

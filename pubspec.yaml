@@ -43,7 +43,6 @@ dependencies:
   firebase_messaging: ^17.1.0
   cloud_functions: ^7.1.0
   google_sign_in: ^7.2.0
-  google_maps_flutter: ^2.18.1
   geolocator: ^14.1.2
   camera: ^0.12.2
   shared_preferences: ^2.5.6
@@ -59,6 +58,8 @@ dependencies:
   image: ^4.13.1
   image_picker: ^1.2.4
   flutter_svg: ^2.2.1
+  flutter_map: ^8.4.0
+  latlong2: ^0.10.1
 
 dev_dependencies:
   flutter_test:

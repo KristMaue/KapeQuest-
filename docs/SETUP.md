@@ -11,7 +11,7 @@ This guide covers everything the app needs that can't live in source control: th
 | GPS check-in (50 m radius, mock-location rejection, once per day) | Works on a device with the emulators. All checks run in the `checkIn` Cloud Function. | Nothing beyond the emulators |
 | Weekly quests, in-app camera, photo upload | Works with the emulators | Nothing |
 | Voting, leaderboard, weekly close and announcement | Works with the emulators. Scheduled jobs don't fire in the emulator, so run them from **Admin → Reports & jobs**. | Deploy functions to a real project and the schedules run on their own |
-| Google Maps (Map tab) | The tab shows a list fallback that says Maps isn't configured | Section 5 |
+| Map tab | Works, using free OpenStreetMap tiles | Nothing (section 5 covers launch) |
 | Google Sign-In | Shows an error until configured | Section 6 |
 | Sign in with Apple | iOS only. Needs an Apple Developer account. | Section 6 |
 | Push notifications (FCM) | Off in the emulator. The in-app inbox (bell icon) still works. | Real project, and on iOS an APNs key (section 7) |
@@ -107,7 +107,7 @@ To check the connection, open `http://<tailscale-ip>:9099` in the phone's browse
    ```
 7. Run the app without emulators:
    ```bash
-   flutter run --dart-define=USE_EMULATORS=false --dart-define=GOOGLE_SERVER_CLIENT_ID=<web-client-id> --dart-define=MAPS_CONFIGURED=true
+   flutter run --dart-define=USE_EMULATORS=false --dart-define=GOOGLE_SERVER_CLIENT_ID=<web-client-id>
    ```
 
 All callable functions and schedules run in `asia-southeast1` with the `Asia/Manila` time zone:
@@ -119,21 +119,11 @@ All callable functions and schedules run in `asia-southeast1` with the `Asia/Man
 | Sun 11:59 PM | `closeWeeklyCycle` |
 | Mon 8:00 AM | `announceCafeOfWeek` |
 
-## 5. Google Maps
+## 5. Map tiles
 
-1. In Google Cloud Console (same project), enable **Maps SDK for Android** and **Maps SDK for iOS**.
-2. Create **two** API keys and restrict each to its platform: the Android key by package name `com.kapequest.kapequest` plus your SHA-1, the iOS key by bundle id.
-3. Android: add the key to `android/local.properties`, which is git-ignored:
-   ```properties
-   MAPS_API_KEY=AIza...
-   ```
-   On CI, set the `MAPS_API_KEY` environment variable instead. Gradle injects it into the manifest.
-4. iOS: create `ios/Flutter/Secrets.xcconfig`, which is git-ignored:
-   ```
-   MAPS_API_KEY = AIza...
-   ```
-   `Info.plist` reads it as `GMSApiKey`, and `AppDelegate.swift` passes it to Google Maps.
-5. Build with `--dart-define=MAPS_CONFIGURED=true`.
+The Map tab uses [flutter_map](https://pub.dev/packages/flutter_map) with OpenStreetMap's free tiles, so it needs no API key or billing account. The tile URL is `_tileUrl` in `lib/features/map/presentation/map_screen.dart`.
+
+OpenStreetMap's [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) allows light use such as development, demos and testing, and requires the "© OpenStreetMap contributors" credit the map shows. Before a public launch with many users, switch `_tileUrl` to a tile provider (for example MapTiler or Stadia Maps, which have free plans) and update the credit to match its terms.
 
 ## 6. Google and Apple sign-in
 
@@ -174,8 +164,8 @@ Each user's notification categories (new quests, winner, vote reminder, rewards)
    keytool -genkeypair -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
    ```
 2. Copy `android/key.properties.example` to `android/key.properties` and fill in the passwords.
-3. Build with the same defines as section 4, step 7, for example `flutter build appbundle --dart-define=USE_EMULATORS=false --dart-define=GOOGLE_SERVER_CLIENT_ID=<web-client-id> --dart-define=MAPS_CONFIGURED=true`. The release build is now signed with your key.
+3. Build with the same defines as section 4, step 7, for example `flutter build appbundle --dart-define=USE_EMULATORS=false --dart-define=GOOGLE_SERVER_CLIENT_ID=<web-client-id>`. The release build is now signed with your key.
 4. Back up `upload-keystore.jks` and its password somewhere safe outside the project, such as a password manager. Both files are git-ignored. If you lose the key, you must ask Google Play to reset it.
-5. Add the release key's SHA-1 and SHA-256 (`cd android && ./gradlew signingReport`) in Firebase → Project settings → Android app. Google sign-in and the Maps key need them too. If you use Play App Signing, also add the **app signing key** fingerprints shown in Play Console → App integrity.
+5. Add the release key's SHA-1 and SHA-256 (`cd android && ./gradlew signingReport`) in Firebase → Project settings → Android app. Google sign-in needs them too. If you use Play App Signing, also add the **app signing key** fingerprints shown in Play Console → App integrity.
 
 On CI, set `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEYSTORE_KEY_ALIAS` and `KEYSTORE_KEY_PASSWORD` instead of writing `key.properties`.

@@ -1,12 +1,11 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-import '../../../core/config/env.dart';
 import '../../../core/routing/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -33,6 +32,12 @@ import 'widgets/map_pins.dart';
 /// Cebu City centre, used until the user's location is known.
 const _cebu = LatLng(10.3157, 123.8854);
 
+/// OpenStreetMap's free tiles: no API key or billing. Their usage policy
+/// (operations.osmfoundation.org/policies/tiles) allows light use like
+/// development and testing, and requires the attribution shown on the map.
+/// For heavy production traffic, switch this URL to a tile provider's.
+const _tileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+
 class SelectedCafe extends Notifier<String?> {
   @override
   String? build() => null;
@@ -49,45 +54,32 @@ class MapScreen extends ConsumerStatefulWidget {
   ConsumerState<MapScreen> createState() => _MapScreenState();
 }
 
-class _MapScreenState extends ConsumerState<MapScreen> {
-  final _controller = Completer<GoogleMapController>();
+class _MapScreenState extends ConsumerState<MapScreen> with TickerProviderStateMixin {
+  final _map = MapController();
   final _sheet = DraggableScrollableController();
-  MapPinFactory? _pins;
-  Set<Marker> _markers = const {};
-  String _markerKey = '';
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _pins ??= MapPinFactory(MediaQuery.devicePixelRatioOf(context));
-  }
+  bool _mapReady = false;
+  AnimationController? _flight;
 
   @override
   void dispose() {
+    _flight?.dispose();
+    _map.dispose();
     _sheet.dispose();
     super.dispose();
   }
 
-  /// Rebuilds the custom pill markers when the cafés, stamps or selection change.
-  Future<void> _syncMarkers(List<CafeView> views, Map<String, Stamp> stamps, String? selectedId) async {
-    final mapped = views.where((v) => v.cafe.hasLocation).toList();
-    final key = '${[for (final v in mapped) '${v.cafe.id}:${stamps[v.cafe.id]?.state}'].join(',')}|$selectedId';
-    if (key == _markerKey || _pins == null) return;
-    _markerKey = key;
-    final markers = <Marker>{};
-    for (final v in mapped) {
-      final selected = v.cafe.id == selectedId;
-      markers.add(Marker(
-        markerId: MarkerId(v.cafe.id),
-        position: LatLng(v.cafe.lat!, v.cafe.lng!),
-        icon: await _pins!.pin(v.cafe.name, stamps[v.cafe.id]?.state, selected: selected),
-        anchor: const Offset(0.5, 0.5),
-        zIndexInt: selected ? 2 : 1,
-        consumeTapEvents: true,
-        onTap: () => _select(v.cafe, moveCamera: false),
-      ));
-    }
-    if (mounted && key == _markerKey) setState(() => _markers = markers);
+  /// Glides the camera to [target] (and [zoom], if given).
+  void _flyTo(LatLng target, {double? zoom}) {
+    if (!_mapReady) return;
+    final from = _map.camera;
+    final lat = Tween(begin: from.center.latitude, end: target.latitude);
+    final lng = Tween(begin: from.center.longitude, end: target.longitude);
+    final z = Tween(begin: from.zoom, end: zoom ?? from.zoom);
+    _flight?.dispose();
+    final flight = _flight = AnimationController(vsync: this, duration: Motion.slow);
+    final t = CurvedAnimation(parent: flight, curve: Motion.curve);
+    flight.addListener(() => _map.move(LatLng(lat.evaluate(t), lng.evaluate(t)), z.evaluate(t)));
+    flight.forward();
   }
 
   Future<void> _recenter() async {
@@ -108,18 +100,14 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       await ref.read(userLocationProvider.notifier).refresh();
       loc = ref.read(userLocationProvider).value ?? loc;
     }
-    if (loc == null || !_controller.isCompleted) return;
-    final c = await _controller.future;
-    await c.animateCamera(CameraUpdate.newLatLngZoom(LatLng(loc.lat, loc.lng), 15));
+    if (loc == null || !mounted) return;
+    _flyTo(LatLng(loc.lat, loc.lng), zoom: 15);
   }
 
-  Future<void> _select(Cafe cafe, {bool moveCamera = true}) async {
+  void _select(Cafe cafe, {bool moveCamera = true}) {
     Haptics.tap();
     ref.read(selectedMapCafeProvider.notifier).select(cafe.id);
-    if (moveCamera && cafe.hasLocation && _controller.isCompleted) {
-      final c = await _controller.future;
-      await c.animateCamera(CameraUpdate.newLatLng(LatLng(cafe.lat!, cafe.lng!)));
-    }
+    if (moveCamera && cafe.hasLocation) _flyTo(LatLng(cafe.lat!, cafe.lng!));
   }
 
   void _openFilters() {
@@ -143,7 +131,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final list = cafes.value ?? const <CafeView>[];
     final selected = list.where((v) => v.cafe.id == selectedId).firstOrNull;
     final filtering = ref.watch(amenityFiltersProvider).isNotEmpty || ref.watch(mapQueryProvider).trim().isNotEmpty;
-    if (Env.mapsConfigured) unawaited(_syncMarkers(list, stamps, selectedId));
+    // The selected pin goes last so it draws on top.
+    final mapped = list.where((v) => v.cafe.hasLocation).toList()
+      ..sort((a, b) => (a.cafe.id == selectedId ? 1 : 0) - (b.cafe.id == selectedId ? 1 : 0));
 
     return Scaffold(
       body: Column(
@@ -153,26 +143,41 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             child: Stack(
               children: [
                 Positioned.fill(
-                  child: Env.mapsConfigured
-                      ? GoogleMap(
-                          initialCameraPosition: CameraPosition(
-                            target: location == null ? _cebu : LatLng(location.lat, location.lng),
-                            zoom: 14,
+                  child: FlutterMap(
+                    mapController: _map,
+                    options: MapOptions(
+                      initialCenter: location == null ? _cebu : LatLng(location.lat, location.lng),
+                      initialZoom: 14,
+                      minZoom: 5,
+                      maxZoom: 19,
+                      backgroundColor: AppColors.foam,
+                      interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
+                      onMapReady: () => _mapReady = true,
+                      onTap: (_, _) => ref.read(selectedMapCafeProvider.notifier).select(null),
+                    ),
+                    children: [
+                      TileLayer(urlTemplate: _tileUrl, userAgentPackageName: 'com.kapequest.kapequest', maxZoom: 19),
+                      MarkerLayer(markers: [
+                        if (location != null)
+                          Marker(point: LatLng(location.lat, location.lng), width: 36, height: 36, child: const MyLocationDot()),
+                        for (final v in mapped)
+                          Marker(
+                            point: LatLng(v.cafe.lat!, v.cafe.lng!),
+                            width: mapPinBoxWidth,
+                            height: mapPinBoxHeight,
+                            child: MapPin(
+                              name: v.cafe.name,
+                              state: stamps[v.cafe.id]?.state,
+                              selected: v.cafe.id == selectedId,
+                              onTap: () => _select(v.cafe, moveCamera: false),
+                            ),
                           ),
-                          markers: _markers,
-                          myLocationEnabled: location != null,
-                          myLocationButtonEnabled: false,
-                          mapToolbarEnabled: false,
-                          zoomControlsEnabled: false,
-                          padding: const EdgeInsets.only(top: 64, bottom: 200),
-                          onMapCreated: (c) {
-                            if (!_controller.isCompleted) _controller.complete(c);
-                          },
-                          onTap: (_) => ref.read(selectedMapCafeProvider.notifier).select(null),
-                        )
-                      : const _MapsNotConfigured(),
+                      ]),
+                    ],
+                  ),
                 ),
                 const Positioned(left: 12, right: 12, top: 12, child: _Legend()),
+                const Positioned(right: 12, top: 62, child: _Attribution()),
                 if (selected != null)
                   Positioned(
                     left: 12,
@@ -700,35 +705,23 @@ class _SearchFilterSheetState extends ConsumerState<_SearchFilterSheet> {
   }
 }
 
-/// Shown instead of the map when no Google Maps API key is configured. The
-/// café list, search, filters and the selected-café card keep working.
-class _MapsNotConfigured extends StatelessWidget {
-  const _MapsNotConfigured();
+/// "© OpenStreetMap contributors", required by the OSM tile licence. Tapping
+/// it opens the copyright page.
+class _Attribution extends StatelessWidget {
+  const _Attribution();
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: AppColors.foam,
-      child: Align(
-        alignment: const Alignment(0, -0.35),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Space.xxl),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.map_outlined, size: 48, color: AppColors.inkFaint),
-              const SizedBox(height: Space.sm),
-              const Text('Map awaiting configuration',
-                  textAlign: TextAlign.center, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.ink)),
-              const SizedBox(height: Space.xs),
-              Text(
-                'Add a Google Maps API key and run with --dart-define=MAPS_CONFIGURED=true (docs/SETUP.md). '
-                'Pick a café from the list below to see its details.',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ],
-          ),
+    return Semantics(
+      link: true,
+      label: 'Map data © OpenStreetMap contributors',
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: () => launchUrl(Uri.parse('https://www.openstreetmap.org/copyright')),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          decoration: BoxDecoration(color: AppColors.surface.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(4)),
+          child: const Text('© OpenStreetMap contributors', style: TextStyle(fontSize: 10, color: AppColors.inkMuted)),
         ),
       ),
     );

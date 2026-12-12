@@ -1,8 +1,5 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/models/passport.dart';
@@ -22,67 +19,98 @@ String pinLabel(String name) {
   return label.length > 14 ? '${label.substring(0, 13)}…' : label;
 }
 
-/// Renders the pill markers to bitmaps for Google Maps, cached by
-/// label/state/selection so each is drawn once.
-class MapPinFactory {
-  MapPinFactory(this.devicePixelRatio);
-  final double devicePixelRatio;
-  final _cache = <String, BitmapDescriptor>{};
-  final _icons = <String, PictureInfo>{};
+/// Room each pin's marker reserves on the map. The pill is centred inside
+/// and only the pill itself takes taps.
+const mapPinBoxWidth = 190.0;
+const mapPinBoxHeight = 60.0;
 
-  Future<BitmapDescriptor> pin(String name, StampState? state, {bool selected = false}) async {
-    final label = pinLabel(name);
-    final key = '$label|$state|$selected';
-    final hit = _cache[key];
-    if (hit != null) return hit;
+/// Figma "Cafe Marker" pill: stamp icon and short café name, white border,
+/// soft shadow, and a roast ring when selected.
+class MapPin extends StatelessWidget {
+  const MapPin({super.key, required this.name, required this.state, this.selected = false, required this.onTap});
+  final String name;
+  final StampState? state;
+  final bool selected;
+  final VoidCallback onTap;
 
+  @override
+  Widget build(BuildContext context) {
     final style = pinStyle(state);
-    final icon = _icons[style.icon] ??= await vg.loadPicture(SvgAssetLoader(style.icon), null);
-    final dpr = devicePixelRatio;
-    final scale = selected ? 1.05 : 1.0;
-
-    final text = TextPainter(
-      text: TextSpan(
-        text: label,
-        style: TextStyle(fontFamily: 'DMSans', fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w500, letterSpacing: 0.1, color: style.fg),
+    final label = pinLabel(name);
+    return Center(
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: name,
+        excludeSemantics: true,
+        child: GestureDetector(
+          onTap: onTap,
+          child: AnimatedScale(
+            scale: selected ? 1.05 : 1,
+            duration: const Duration(milliseconds: 150),
+            child: Container(
+              // Selected ring: rgba(61,33,14,0.3).
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: selected ? AppColors.roast.withValues(alpha: 0.3) : Colors.transparent,
+                borderRadius: BorderRadius.circular(26),
+              ),
+              child: Container(
+                height: 44,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: style.bg,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: Colors.white, width: 2),
+                  boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 6, offset: Offset(0, 2))],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SvgPicture.asset(style.icon, width: 16, height: 16),
+                    const SizedBox(width: 4),
+                    Text(
+                      label,
+                      maxLines: 1,
+                      style: TextStyle(fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w500, letterSpacing: 0.1, color: style.fg),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
-      textDirection: TextDirection.ltr,
-    )..layout();
+    );
+  }
+}
 
-    // Layout in logical px: 14 padding, 16 icon, 4 gap, text, 14 padding, 2px white border.
-    const pad = 14.0, iconSize = 16.0, gap = 4.0, border = 2.0, ring = 4.0;
-    final halo = selected ? ring : 0.0;
-    final pillW = pad + iconSize + gap + text.width + pad;
-    const pillH = 44.0;
-    final w = (pillW + halo * 2 + 4) * scale, h = (pillH + halo * 2 + 6) * scale;
+/// The user's position: a blue dot with a white ring and a soft halo.
+class MyLocationDot extends StatelessWidget {
+  const MyLocationDot({super.key});
 
-    final recorder = ui.PictureRecorder();
-    final canvas = Canvas(recorder)..scale(dpr * scale);
-    final origin = Offset(halo + 2, halo + 1);
-    final rect = RRect.fromRectAndRadius(origin & Size(pillW, pillH), const Radius.circular(pillH / 2));
-
-    // Selected ring (rgba(61,33,14,0.3)) and soft drop shadow.
-    if (selected) canvas.drawRRect(rect.inflate(ring), Paint()..color = AppColors.roast.withValues(alpha: 0.3));
-    canvas.drawRRect(rect.shift(const Offset(0, 2)), Paint()
-      ..color = const Color(0x22000000)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3));
-    canvas.drawRRect(rect, Paint()..color = Colors.white);
-    canvas.drawRRect(rect.deflate(border), Paint()..color = style.bg);
-
-    // Icon (exact Figma SVG) scaled to 16x16.
-    canvas.save();
-    canvas.translate(origin.dx + pad, origin.dy + (pillH - iconSize) / 2);
-    final s = icon.size;
-    if (s.width > 0 && s.height > 0) canvas.scale(iconSize / s.width, iconSize / s.height);
-    canvas.drawPicture(icon.picture);
-    canvas.restore();
-
-    text.paint(canvas, Offset(origin.dx + pad + iconSize + gap, origin.dy + (pillH - text.height) / 2));
-
-    final image = await recorder.endRecording().toImage((w * dpr).ceil(), (h * dpr).ceil());
-    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-    final descriptor = BitmapDescriptor.bytes(bytes!.buffer.asUint8List(), imagePixelRatio: dpr);
-    _cache[key] = descriptor;
-    return descriptor;
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: 'Your location',
+      child: Center(
+        child: Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(color: const Color(0xFF1A73E8).withValues(alpha: 0.18), shape: BoxShape.circle),
+          alignment: Alignment.center,
+          child: Container(
+            width: 16,
+            height: 16,
+            decoration: BoxDecoration(
+              color: const Color(0xFF1A73E8),
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 3),
+              boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 3, offset: Offset(0, 1))],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

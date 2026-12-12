@@ -26,7 +26,7 @@ These quests from the SDD are seeded as **inactive** because the app can't verif
 - Flutter 3.44+ (Dart 3.12+)
 - Node.js 22+ and the Firebase CLI: `npm i -g firebase-tools`
 - Java 21+ (the current Firebase CLI refuses older versions). Android Studio ships one: on Windows, run `export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"; export PATH="$JAVA_HOME/bin:$PATH"` in Git Bash before `firebase emulators:start`.
-- If the functions emulator reports "Cannot determine backend specification. Timeout after 10000", the first load was slow: set `FUNCTIONS_DISCOVERY_TIMEOUT=90` and start the emulators again.
+- The start commands below set `FUNCTIONS_DISCOVERY_TIMEOUT=90`. Loading the functions code can take more than the emulator's default 10 seconds on Windows, and without it the functions emulator fails with "Cannot determine backend specification. Timeout after 10000" while the other emulators still start.
 - Xcode 16+ for iOS builds (macOS only)
 
 ## 3. Run locally with the emulators
@@ -38,7 +38,8 @@ npm install
 npm run build
 
 # 2. Start the emulators (Auth, Firestore, Storage, Functions; UI at http://localhost:4000)
-firebase emulators:start
+#    The longer timeout gives slow machines time to load the functions code.
+FUNCTIONS_DISCOVERY_TIMEOUT=90 firebase emulators:start
 
 # 3. In a second terminal, seed badges, the quest pool and sample cafés
 cd functions
@@ -76,9 +77,9 @@ Without the Blaze plan, the emulators on your PC are the backend. [Tailscale](ht
 4. Set `"EMULATOR_HOST": "<tailscale-ip>"` in `env/dev.json`.
 5. Start the emulators and keep their data between restarts:
    ```bash
-   firebase emulators:start --import=./emulator-data --export-on-exit
+   FUNCTIONS_DISCOVERY_TIMEOUT=90 firebase emulators:start --import=./emulator-data --export-on-exit
    ```
-   The first time, `emulator-data/` doesn't exist yet, so `--import` fails. Start with `firebase emulators:start --export-on-exit=./emulator-data`, seed the data, then stop with Ctrl+C to save it. Use the full command from then on.
+   The first time, `emulator-data/` doesn't exist yet, so `--import` fails. Start with `FUNCTIONS_DISCOVERY_TIMEOUT=90 firebase emulators:start --export-on-exit=./emulator-data`, seed the data, then stop with Ctrl+C to save it. Use the full command from then on.
 6. Run on a connected phone with `flutter run --dart-define-from-file=env/dev.json`, or build an APK for testers with `flutter build apk --debug --dart-define-from-file=env/dev.json`. Use a **debug** build: release builds block the plain-HTTP connections the emulators use.
 
 To check the connection, open `http://<tailscale-ip>:9099` in the phone's browser with Tailscale on. It should answer with a short JSON message from the Auth emulator.

@@ -49,9 +49,28 @@ class AppShell extends StatelessWidget {
 
   void _go(int i) {
     if (i != shell.currentIndex) Haptics.tap();
-    // Tapping the active tab returns to its root.
+    // Tapping the active tab again: let its screen react (Explore scrolls to
+    // the top), and return the tab to its root page.
+    if (i == shell.currentIndex) TabReselect._fire(i);
     shell.goBranch(i, initialLocation: i == shell.currentIndex);
   }
+}
+
+/// Tells a tab's root screen that its nav item was tapped while that tab was
+/// already selected. Listen with [TabReselect.of] and the tab's index.
+class TabReselect {
+  TabReselect._();
+
+  static const explore = 0;
+  static final _pulses = <int, _Pulse>{};
+
+  static Listenable of(int index) => _pulses.putIfAbsent(index, _Pulse.new);
+
+  static void _fire(int index) => _pulses[index]?.fire();
+}
+
+class _Pulse extends ChangeNotifier {
+  void fire() => notifyListeners();
 }
 
 class _NavItem extends StatelessWidget {

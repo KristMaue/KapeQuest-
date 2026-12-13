@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../shared/widgets/app_shell.dart';
 import '../../../shared/widgets/kq_svg.dart';
 import '../../../core/routing/routes.dart';
 import '../../../core/theme/app_colors.dart';
@@ -36,19 +37,33 @@ class ExploreScreen extends ConsumerStatefulWidget {
 
 class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   final _search = TextEditingController();
+  final _scroll = ScrollController();
   Timer? _debounce;
 
   @override
   void initState() {
     super.initState();
     _search.text = ref.read(exploreQueryProvider);
+    TabReselect.of(TabReselect.explore).addListener(_scrollToTop);
   }
 
   @override
   void dispose() {
+    TabReselect.of(TabReselect.explore).removeListener(_scrollToTop);
     _debounce?.cancel();
+    _scroll.dispose();
     _search.dispose();
     super.dispose();
+  }
+
+  /// Explore tapped in the nav bar while already on Explore: glide back to
+  /// the top of the feed. Skipped when a café page is open over the feed, so
+  /// going back from it keeps the feed where the user left it.
+  void _scrollToTop() {
+    if (!mounted || !_scroll.hasClients) return;
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    if (_scroll.offset <= 0) return;
+    _scroll.animateTo(0, duration: const Duration(milliseconds: 450), curve: Curves.easeOutCubic);
   }
 
   void _onSearch(String v) {
@@ -85,6 +100,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               color: AppColors.roast,
               onRefresh: _refresh,
               child: CustomScrollView(
+                controller: _scroll,
                 keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 slivers: [
                   SliverPadding(

@@ -13,7 +13,8 @@
     "seed": "node scripts/seed.mjs",
     "grant-admin": "node scripts/grant-admin.mjs",
     "deploy": "firebase deploy --only functions",
-    "email-relay": "node scripts/email-relay.mjs"
+    "email-relay": "node scripts/email-relay.mjs",
+    "osm-cafes": "node scripts/osm-cafes.mjs"
   },
   "dependencies": {
     "firebase-admin": "^14.5.1",

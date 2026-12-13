@@ -128,7 +128,7 @@ class OpenStatusLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = cafe.statusAt(DateTime.now());
-    final color = s.isOpen ? AppColors.success : AppColors.error;
+    final color = !s.known ? AppColors.inkMuted : (s.isOpen ? AppColors.success : AppColors.error);
     return Text(
       s.label,
       overflow: TextOverflow.ellipsis,

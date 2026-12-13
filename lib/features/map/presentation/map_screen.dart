@@ -369,8 +369,8 @@ String _mapMeta(CafeView v) {
   return [
     cafeArea(cafe.address),
     if (v.distanceM != null) Geo.formatDistance(v.distanceM!),
-    cafe.statusAt(DateTime.now()).isOpen ? 'Open' : 'Closed',
-    cafe.is24h ? '24 hours' : (today == null ? 'Closed today' : '$today'),
+    if (cafe.hasHours) cafe.statusAt(DateTime.now()).isOpen ? 'Open' : 'Closed',
+    if (cafe.hasHours) cafe.is24h ? '24 hours' : (today == null ? 'Closed today' : '$today'),
   ].whereType<String>().join(' · ');
 }
 

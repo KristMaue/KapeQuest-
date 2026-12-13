@@ -29,7 +29,7 @@ String? cafeArea(String address) {
 String cafeMetaLine(Cafe cafe, {bool includeOpen = false}) {
   return [
     cafeArea(cafe.address),
-    if (includeOpen) cafe.statusAt(DateTime.now()).isOpen ? 'Open now' : 'Closed',
+    if (includeOpen && cafe.hasHours) cafe.statusAt(DateTime.now()).isOpen ? 'Open now' : 'Closed',
     for (final a in Amenity.values)
       if (cafe.hasAmenity(a)) a.label,
     if (cafe.is24h) '24/7',
@@ -156,14 +156,17 @@ class OpenDistanceChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final open = cafe.statusAt(DateTime.now()).isOpen;
-    final label = [open ? 'Open' : 'Closed', ?distance].join(' · ');
+    final status = cafe.statusAt(DateTime.now());
+    final open = status.isOpen;
+    // No hours listed: show only the distance, in neutral colours.
+    final known = status.known;
+    final label = known ? [open ? 'Open' : 'Closed', ?distance].join(' · ') : (distance ?? 'Hours not listed');
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
       decoration: BoxDecoration(
-        color: open ? AppColors.sageSoft : AppColors.terracottaSoft,
+        color: !known ? AppColors.parchment : (open ? AppColors.sageSoft : AppColors.terracottaSoft),
         borderRadius: const BorderRadius.all(Radii.pill),
-        border: Border.all(color: open ? AppColors.sageBorder : AppColors.terracottaBorder),
+        border: Border.all(color: !known ? AppColors.latte : (open ? AppColors.sageBorder : AppColors.terracottaBorder)),
         boxShadow: const [BoxShadow(color: Color(0x0D000000), blurRadius: 2, offset: Offset(0, 1))],
       ),
       child: Text(
@@ -173,7 +176,7 @@ class OpenDistanceChip extends StatelessWidget {
           height: 16 / 12,
           letterSpacing: 0.1,
           fontWeight: FontWeight.w500,
-          color: open ? AppColors.sageInk : AppColors.terracottaInk,
+          color: !known ? AppColors.inkMuted : (open ? AppColors.sageInk : AppColors.terracottaInk),
         ),
       ),
     );

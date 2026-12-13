@@ -97,6 +97,17 @@ void main() {
       expect(overnight.matches({AmenityFilter.openNow}, now), isFalse);
     });
 
+    test('no hours listed is unknown, not closed', () {
+      const noHours = Cafe(id: 'e', name: 'Imported Café', source: 'openstreetmap');
+      final s = noHours.statusAt(pht(7, 12));
+      expect(noHours.hasHours, isFalse);
+      expect(s.known, isFalse);
+      expect(s.label, 'Hours not listed');
+      expect(noHours.fromOpenStreetMap, isTrue);
+      expect(day.statusAt(pht(7, 23)).known, isTrue);
+      expect(allDay.hasHours, isTrue);
+    });
+
     test('search ignores case and accents', () {
       const c = Cafe(id: 'd', name: 'Café Niño', address: 'IT Park, Lahug');
       expect(c.matchesQuery('cafe nino'), isTrue);

@@ -62,6 +62,16 @@ Sign out and back in so the new claim loads. **Profile → Admin** then appears.
 
 **Rotate quests the first time:** go to Admin → Reports & jobs → Rotate weekly quests. This assigns each café its quest for the week. In production it runs every Monday at 12:00 AM PHT.
 
+**Load real cafés from OpenStreetMap:** `functions/data/cebu-cafes-osm.csv` lists about 340 named cafés in Metro Cebu, in the admin CSV import format. To load them into the emulators and hide the fictional samples:
+
+```bash
+cd functions
+npm run build
+node scripts/osm-cafes.mjs import --emulator --hide-samples
+```
+
+To refresh the file from OpenStreetMap, run `node scripts/osm-cafes.mjs fetch`. The public Overpass servers are often busy, so the script retries for a few minutes. On a real project, import the same CSV from **Admin → Reports & jobs → Import cafés from CSV** instead. Most of these cafés have no opening hours or photos yet; the app shows "Hours not listed" for them, and admins can fill in details and verify each café. The data is © OpenStreetMap contributors under the ODbL (see `functions/data/README.md`), so the café page credits it.
+
 **Testing GPS check-in on an emulator:** set the emulator's location to a café's coordinates (Extended controls → Location). The Android emulator's simulated location is normally not flagged as mocked. A phone running a mock-location app is flagged, and the server rejects the check-in, as the SDD requires.
 
 ### Use the emulators from anywhere with Tailscale (free, no card)

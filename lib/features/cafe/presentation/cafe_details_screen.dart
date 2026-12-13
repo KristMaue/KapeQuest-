@@ -258,6 +258,7 @@ class _TitleBlock extends ConsumerWidget {
             null => 'Not visited',
           };
     final hours = cafe.is24h ? 'Open 24 hours' : (today == null ? 'Closed today' : today.toString());
+    final statusLine = status.known ? '${status.isOpen ? 'Open now' : 'Closed now'} · $hours' : 'Opening hours not listed yet';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -290,13 +291,13 @@ class _TitleBlock extends ConsumerWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          '${status.isOpen ? 'Open now' : 'Closed now'} · $hours',
+          statusLine,
           style: TextStyle(
             fontSize: 12,
             height: 16 / 12,
             letterSpacing: 0.1,
             fontWeight: FontWeight.w500,
-            color: status.isOpen ? AppColors.roast : AppColors.error,
+            color: !status.known ? AppColors.inkMuted : (status.isOpen ? AppColors.roast : AppColors.error),
           ),
         ),
         if (cafe.description.isNotEmpty) ...[
@@ -766,6 +767,8 @@ class _AboutSection extends StatelessWidget {
         children: [
           if (cafe.is24h)
             Align(alignment: Alignment.centerLeft, child: Text('Open 24 hours, every day', style: _small))
+          else if (!cafe.hasHours)
+            Align(alignment: Alignment.centerLeft, child: Text('Opening hours aren’t listed for this café yet.', style: _small))
           else
             for (var d = 1; d <= 7; d++)
               Padding(
@@ -788,6 +791,13 @@ class _AboutSection extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Text('Times are Philippine Time. Check-in radius: ${cafe.checkInRadiusM} m.', style: _small),
           ),
+          if (cafe.fromOpenStreetMap) ...[
+            const SizedBox(height: Space.xs),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text('Café details © OpenStreetMap contributors', style: _small),
+            ),
+          ],
         ],
       ),
     );

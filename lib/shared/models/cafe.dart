@@ -72,9 +72,12 @@ class DayHours {
 }
 
 class OpenStatus {
-  const OpenStatus(this.isOpen, this.label);
+  const OpenStatus(this.isOpen, this.label, {this.known = true});
   final bool isOpen;
   final String label;
+
+  /// False when the café has no hours listed, so it is neither open nor closed.
+  final bool known;
 }
 
 /// `cafes/{cafeId}` (SDD data dictionary).
@@ -96,6 +99,7 @@ class Cafe {
     this.activeQuestId,
     this.isActive = true,
     this.isSample = false,
+    this.source,
   });
 
   static const dayKeys = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -121,6 +125,15 @@ class Cafe {
 
   /// Fictional development data from scripts/seed.mjs; labelled in the UI.
   final bool isSample;
+
+  /// Where the café's details came from, such as "openstreetmap"; null if
+  /// an admin entered it. The app credits the source on the café page.
+  final String? source;
+
+  bool get fromOpenStreetMap => source == 'openstreetmap';
+
+  /// Whether any opening hours are known. Most imported cafés have none.
+  bool get hasHours => is24h || hours.isNotEmpty;
 
   String? get coverUrl => photos.isEmpty ? null : photos.first;
   bool get hasLocation => lat != null && lng != null;
@@ -150,6 +163,7 @@ class Cafe {
 
   OpenStatus statusAt(DateTime now) {
     if (is24h) return const OpenStatus(true, 'Open 24/7');
+    if (hours.isEmpty) return const OpenStatus(false, 'Hours not listed', known: false);
     final p = PhWeek.toPht(now);
     final minute = p.hour * 60 + p.minute;
     final today = hours[p.weekday];
@@ -228,6 +242,7 @@ class Cafe {
       activeQuestId: d['activeQuestId'] as String?,
       isActive: d['isActive'] != false,
       isSample: d['isSample'] == true,
+      source: d['source'] as String?,
     );
   }
 
@@ -265,6 +280,7 @@ class Cafe {
         activeQuestId: clearQuest ? null : (activeQuestId ?? this.activeQuestId),
         isActive: isActive ?? this.isActive,
         isSample: isSample ?? this.isSample,
+        source: source,
       );
 
   /// Fields an admin edits. The onCafeWrite function also recomputes geohash,

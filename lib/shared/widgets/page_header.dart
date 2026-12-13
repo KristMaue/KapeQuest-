@@ -23,10 +23,10 @@ class PageHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(fontFamily: AppTypography.sans, fontSize: 24, height: 30 / 24, fontWeight: FontWeight.w700, color: AppColors.ink)),
+                Text(title, style: TextStyle(fontFamily: AppTypography.sans, fontSize: 24, height: 30 / 24, fontWeight: FontWeight.w700, color: AppColors.ink)),
                 if (subtitle != null) ...[
                   const SizedBox(height: Space.xxs),
-                  Text(subtitle!, style: const TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: AppColors.inkMuted)),
+                  Text(subtitle!, style: TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: AppColors.inkMuted)),
                 ],
               ],
             ),

@@ -5,9 +5,11 @@ import '../../core/theme/app_typography.dart';
 
 /// "KapeQuest" set in the editorial serif, matching the splash artwork.
 class Wordmark extends StatelessWidget {
-  const Wordmark({super.key, this.size = 28, this.color = AppColors.roast});
+  // ignore: prefer_initializing_formals
+  const Wordmark({super.key, this.size = 28, Color? color}) : _color = color;
   final double size;
-  final Color color;
+  final Color? _color;
+  Color get color => _color ?? AppColors.roast;
 
   @override
   Widget build(BuildContext context) {

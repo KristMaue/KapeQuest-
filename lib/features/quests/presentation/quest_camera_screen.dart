@@ -2,9 +2,9 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../shared/widgets/kq_svg.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
@@ -155,7 +155,7 @@ class _QuestCameraScreenState extends ConsumerState<QuestCameraScreen> with Widg
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('Skip this quest?', style: AppTypography.title),
+        title: Text('Skip this quest?', style: AppTypography.title),
         content: const Text('Your visit stamp from today’s check-in stays. You can start the quest again later this week.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Keep going')),
@@ -237,8 +237,8 @@ class _QuestCameraScreenState extends ConsumerState<QuestCameraScreen> with Widg
       await showDialog<void>(
         context: context,
         builder: (c) => AlertDialog(
-          icon: const Icon(Icons.error_outline_rounded, color: AppColors.error),
-          title: const Text('Quest not accepted', style: AppTypography.title),
+          icon: Icon(Icons.error_outline_rounded, color: AppColors.error),
+          title: Text('Quest not accepted', style: AppTypography.title),
           content: Text(msg),
           actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(timeUp ? 'Back to café' : 'OK'))],
         ),
@@ -318,9 +318,9 @@ class _QuestCameraScreenState extends ConsumerState<QuestCameraScreen> with Widg
                   color: const Color(0xAA000000),
                   child: Center(
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      const CircularProgressIndicator(color: AppColors.cream),
+                      CircularProgressIndicator(color: AppColors.creamFixed),
                       const SizedBox(height: Space.md),
-                      Text(_stage ?? 'Working…', style: const TextStyle(color: AppColors.cream)),
+                      Text(_stage ?? 'Working…', style: TextStyle(color: AppColors.creamFixed)),
                     ]),
                   ),
                 ),
@@ -346,7 +346,7 @@ class _QuestCameraScreenState extends ConsumerState<QuestCameraScreen> with Widg
         ),
       );
     } else if (!live) {
-      content = const Center(child: CircularProgressIndicator(color: AppColors.cream));
+      content = Center(child: CircularProgressIndicator(color: AppColors.creamFixed));
     } else {
       final size = c.value.previewSize;
       content = size == null
@@ -418,17 +418,17 @@ class _QuestCameraScreenState extends ConsumerState<QuestCameraScreen> with Widg
               decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: ready ? AppColors.roast : AppColors.latte, width: 3)),
               child: DecoratedBox(
                 decoration: BoxDecoration(color: ready ? AppColors.roast : AppColors.latte, shape: BoxShape.circle),
-                child: Center(child: SvgPicture.asset('assets/figma/camera.svg', width: 26, height: 26, colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn))),
+                child: Center(child: KqSvg('assets/figma/camera.svg', width: 26, height: 26, colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn))),
               ),
             ),
           ),
         ),
         const SizedBox(height: Space.xs),
-        const Text('Tap shutter to capture', style: TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: AppColors.inkMuted)),
+        Text('Tap shutter to capture', style: TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: AppColors.inkMuted)),
         const SizedBox(height: Space.sm),
         TextButton(
           onPressed: _busy ? null : _skip,
-          child: const Text('Skip Quest · Keep Visit Stamp',
+          child: Text('Skip Quest · Keep Visit Stamp',
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.terracotta, decoration: TextDecoration.underline, decorationColor: AppColors.terracotta)),
         ),
       ],
@@ -479,10 +479,10 @@ class _TimerChip extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(color: low ? AppColors.terracotta : AppColors.caramel, borderRadius: const BorderRadius.all(Radii.pill)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(Icons.timer_outlined, size: 14, color: low ? Colors.white : AppColors.ink),
+              Icon(Icons.timer_outlined, size: 14, color: low ? Colors.white : AppColors.inkFixed),
               const SizedBox(width: 4),
               Text(Countdown.format(left, compact: true),
-                  style: TextStyle(fontFamily: AppTypography.mono, fontSize: 13, fontWeight: FontWeight.w500, color: low ? Colors.white : AppColors.ink)),
+                  style: TextStyle(fontFamily: AppTypography.mono, fontSize: 13, fontWeight: FontWeight.w500, color: low ? Colors.white : AppColors.inkFixed)),
             ]),
           ),
         );
@@ -502,10 +502,10 @@ class _SessionCard extends StatelessWidget {
       padding: const EdgeInsets.all(Space.md),
       decoration: BoxDecoration(color: AppColors.surface, borderRadius: Radii.card, border: Border.all(color: AppColors.latte)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(session.title, style: const TextStyle(fontSize: 18, height: 24 / 18, fontWeight: FontWeight.w600, color: AppColors.ink)),
+        Text(session.title, style: TextStyle(fontSize: 18, height: 24 / 18, fontWeight: FontWeight.w600, color: AppColors.ink)),
         if (session.instructions.isNotEmpty && session.instructions != session.title) ...[
           const SizedBox(height: 4),
-          Text(session.instructions, style: const TextStyle(fontSize: 14, height: 21 / 14, color: AppColors.inkMuted)),
+          Text(session.instructions, style: TextStyle(fontSize: 14, height: 21 / 14, color: AppColors.inkMuted)),
         ],
       ]),
     );
@@ -590,14 +590,14 @@ class _VisibilityCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            const Expanded(child: Text('Photo Visibility', style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w600, color: AppColors.ink))),
+            Expanded(child: Text('Photo Visibility', style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w600, color: AppColors.ink))),
             Text(public ? 'Shown in cafe gallery' : 'Only you can see it',
-                style: const TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: AppColors.inkMuted)),
+                style: TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: AppColors.inkMuted)),
           ]),
           const SizedBox(height: Space.sm),
           Container(
             padding: const EdgeInsets.all(4),
-            decoration: const BoxDecoration(color: AppColors.parchment, borderRadius: BorderRadius.all(Radii.pill)),
+            decoration: BoxDecoration(color: AppColors.parchment, borderRadius: BorderRadius.all(Radii.pill)),
             child: Row(children: [
               seg(true, 'Public', Icons.public_rounded),
               const SizedBox(width: 4),

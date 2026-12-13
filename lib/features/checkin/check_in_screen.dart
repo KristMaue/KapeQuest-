@@ -2,9 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../shared/widgets/kq_svg.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
@@ -78,7 +78,7 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> {
         await celebrate(
           context,
           title: 'Visit stamp collected!',
-          message: '${cafe.name} is now in your passport.',
+          message: '${cafe.name} is now in your stash.',
           hero: const StampSeal(state: StampState.visit, size: 84),
           rewards: [
             RewardLine(Icons.bolt_rounded, '+${r.xpAwarded} XP', color: AppColors.terracotta),
@@ -90,7 +90,7 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> {
         if (mounted) await askForPushIfUseful(context, ref);
       } else {
         Haptics.success();
-        showSnack(context, 'Checked in! This café is already in your passport.');
+        showSnack(context, 'Checked in! This café is already in your stash.');
       }
       if (mounted) context.pop(r.activeQuestTitle != null ? 'quest' : null);
     } catch (e) {
@@ -167,7 +167,7 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> {
                       },
                     ),
                     const SizedBox(height: Space.sm),
-                    const Text(
+                    Text(
                       'Your phone’s distance is an estimate. KapeQuest’s server confirms your location when you check in.',
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 12, height: 18 / 12, letterSpacing: 0.1, color: AppColors.inkMuted),
@@ -197,7 +197,7 @@ class _XpChip extends StatelessWidget {
             borderRadius: const BorderRadius.all(Radii.pill),
             border: Border.all(color: AppColors.latte),
           ),
-          child: Text('$xp XP', style: const TextStyle(fontFamily: AppTypography.mono, fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.ink)),
+          child: Text('$xp XP', style: TextStyle(fontFamily: AppTypography.mono, fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.ink)),
         ),
       );
 }
@@ -263,11 +263,11 @@ class _CafeSummary extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(cafe.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, height: 24 / 18, fontWeight: FontWeight.w600, color: AppColors.ink)),
+                Text(cafe.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 18, height: 24 / 18, fontWeight: FontWeight.w600, color: AppColors.ink)),
                 Text(
                   [?cafeArea(cafe.address), s.label].join(' · '),
                   maxLines: 2,
-                  style: const TextStyle(fontSize: 12, height: 18 / 12, letterSpacing: 0.1, color: AppColors.inkMuted),
+                  style: TextStyle(fontSize: 12, height: 18 / 12, letterSpacing: 0.1, color: AppColors.inkMuted),
                 ),
               ],
             ),
@@ -360,7 +360,7 @@ class _RadiusView extends StatelessWidget {
               left: 12,
               top: 12,
               child: _MapChip(
-                icon: SvgPicture.asset('assets/figma/locate.svg', width: 14, height: 14),
+                icon: KqSvg('assets/figma/locate.svg', width: 14, height: 14),
                 text: 'Max radius: ${cafe.checkInRadiusM} m',
               ),
             ),
@@ -393,7 +393,7 @@ class _MapChip extends StatelessWidget {
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (icon != null) ...[icon!, const SizedBox(width: 6)],
-          Text(text, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, letterSpacing: 0.1, color: AppColors.ink)),
+          Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, letterSpacing: 0.1, color: AppColors.ink)),
         ]),
       );
 }
@@ -432,14 +432,14 @@ class _Eligibility extends StatelessWidget {
       _Phase.success => ('Done', AppColors.success),
       _Phase.locating => (locating ? 'Locating' : 'Waiting', AppColors.inkMuted),
     };
-    const mono = TextStyle(fontFamily: AppTypography.mono, fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.roast);
+    final mono = TextStyle(fontFamily: AppTypography.mono, fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.roast);
     return Container(
       padding: const EdgeInsets.all(Space.md),
       decoration: BoxDecoration(color: AppColors.surface, borderRadius: Radii.card, border: Border.all(color: AppColors.latte)),
       child: Column(
         children: [
           Row(children: [
-            const Expanded(child: Text('Eligibility Check', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.ink))),
+            Expanded(child: Text('Eligibility Check', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.ink))),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
               decoration: BoxDecoration(color: chipColor, borderRadius: const BorderRadius.all(Radii.pill)),
@@ -454,7 +454,7 @@ class _Eligibility extends StatelessWidget {
           ),
           // Once checked in, the day's one check-in is used, not failed: show it as done.
           _Row(ok: true, label: 'Daily limit (once/day)', value: Text('${checkedIn ? 1 : 0} / 1 today', style: mono)),
-          const _Row(
+          _Row(
             ok: true,
             shield: true,
             label: 'GPS integrity',
@@ -486,7 +486,7 @@ class _Row extends StatelessWidget {
             color: switch (ok) { true => AppColors.roast, false => AppColors.error, null => AppColors.inkFaint },
           ),
           const SizedBox(width: Space.sm),
-          Expanded(child: Text(label, style: const TextStyle(fontSize: 14, color: AppColors.ink))),
+          Expanded(child: Text(label, style: TextStyle(fontSize: 14, color: AppColors.ink))),
           value,
         ]),
       );
@@ -524,9 +524,9 @@ class _CheckInButton extends StatelessWidget {
                   ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white))
                   : Row(mainAxisSize: MainAxisSize.min, children: [
                       if (onTap != null)
-                        SvgPicture.asset('assets/figma/checkin_pin.svg', width: 18, height: 18)
+                        KqSvg('assets/figma/checkin_pin.svg', width: 18, height: 18)
                       else
-                        const Icon(Icons.check_rounded, size: 18, color: AppColors.success),
+                        Icon(Icons.check_rounded, size: 18, color: AppColors.success),
                       const SizedBox(width: 8),
                       Text(label,
                           style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: onTap == null ? AppColors.success : Colors.white)),

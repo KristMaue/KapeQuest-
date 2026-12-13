@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'app_colors.dart';
+
 /// 4-pt spacing scale, radii and shadows used across every screen.
 abstract final class Space {
   static const xxs = 4.0;
@@ -29,12 +31,12 @@ abstract final class Radii {
 }
 
 abstract final class Shadows {
-  static const soft = [
-    BoxShadow(color: Color(0x142E1B12), blurRadius: 18, offset: Offset(0, 6)),
-  ];
-  static const lifted = [
-    BoxShadow(color: Color(0x262E1B12), blurRadius: 28, offset: Offset(0, 12)),
-  ];
+  static List<BoxShadow> get soft => [
+        BoxShadow(color: AppColors.shadow(0x14), blurRadius: 18, offset: const Offset(0, 6)),
+      ];
+  static List<BoxShadow> get lifted => [
+        BoxShadow(color: AppColors.shadow(0x26), blurRadius: 28, offset: const Offset(0, 12)),
+      ];
 }
 
 abstract final class Motion {

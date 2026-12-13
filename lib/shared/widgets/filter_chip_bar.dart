@@ -27,14 +27,14 @@ class FilterChipBar extends ConsumerWidget {
         children: [
           for (final f in AmenityFilter.values) ...[
             FilterChip(
-              avatar: Icon(f.icon, size: 16, color: selected.contains(f) ? AppColors.cream : AppColors.roast),
+              avatar: Icon(f.icon, size: 16, color: selected.contains(f) ? AppColors.creamFixed : AppColors.roast),
               label: Text(f.label),
               selected: selected.contains(f),
               showCheckmark: false,
               backgroundColor: onSurface ? AppColors.surface : null,
               elevation: onSurface ? 2 : 0,
               labelStyle: TextStyle(
-                color: selected.contains(f) ? AppColors.cream : AppColors.ink,
+                color: selected.contains(f) ? AppColors.creamFixed : AppColors.ink,
                 fontWeight: FontWeight.w600,
                 fontSize: 12.5,
               ),

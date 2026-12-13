@@ -282,7 +282,7 @@ class _AdminCafeFormScreenState extends ConsumerState<AdminCafeFormScreen> {
                     const Text('–'),
                     TextButton(onPressed: () => _pickTime(d, false), child: Text(DayHours.fmt(h.close))),
                   ] else
-                    const Text('Closed', style: TextStyle(color: AppColors.inkMuted)),
+                    Text('Closed', style: TextStyle(color: AppColors.inkMuted)),
                 ]),
             const SizedBox(height: Space.md),
             const SectionHeader('Photos', padding: EdgeInsets.zero),

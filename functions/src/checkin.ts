@@ -115,7 +115,7 @@ export const checkIn = onCall({ region: REGION, enforceAppCheck }, async (req) =
     await notifyUser(uid, "rewards", {
       type: "stamp",
       title: "Visit stamp collected",
-      body: `${cafe.name} is now in your passport. +${XP.firstCheckIn} XP`,
+      body: `${cafe.name} is now in your stash. +${XP.firstCheckIn} XP`,
       cafeId,
     });
   }

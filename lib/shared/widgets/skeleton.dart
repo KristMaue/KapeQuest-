@@ -40,7 +40,7 @@ class _SkeletonState extends State<Skeleton> with SingleTickerProviderStateMixin
               gradient: LinearGradient(
                 begin: Alignment(t - 1, 0),
                 end: Alignment(t + 1, 0),
-                colors: const [AppColors.foam, AppColors.latte, AppColors.foam],
+                colors: [AppColors.foam, AppColors.latte, AppColors.foam],
               ),
             ),
           );
@@ -59,7 +59,7 @@ class CafeCardSkeleton extends StatelessWidget {
     return Semantics(
       label: 'Loading café',
       child: Container(
-        decoration: const BoxDecoration(color: AppColors.surface, borderRadius: Radii.card, boxShadow: Shadows.soft),
+        decoration: BoxDecoration(color: AppColors.surface, borderRadius: Radii.card, boxShadow: Shadows.soft),
         child: const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

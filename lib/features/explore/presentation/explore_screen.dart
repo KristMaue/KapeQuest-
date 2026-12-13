@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../shared/widgets/kq_svg.dart';
 import '../../../core/routing/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -165,7 +165,7 @@ class _Header extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final unread = ref.watch(unreadCountProvider);
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
         border: Border(bottom: BorderSide(color: AppColors.latte)),
       ),
@@ -184,7 +184,7 @@ class _Header extends ConsumerWidget {
                   isLabelVisible: unread > 0,
                   label: Text(unread > 9 ? '9+' : '$unread'),
                   backgroundColor: AppColors.terracotta,
-                  child: const Icon(Icons.notifications_none_rounded, size: 24, color: AppColors.inkMuted),
+                  child: Icon(Icons.notifications_none_rounded, size: 24, color: AppColors.inkMuted),
                 ),
               ),
             ],
@@ -203,7 +203,7 @@ class _SearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const border = OutlineInputBorder(
+    final border = OutlineInputBorder(
       borderRadius: BorderRadius.all(Radii.pill),
       borderSide: BorderSide(color: AppColors.latte),
     );
@@ -216,27 +216,27 @@ class _SearchField extends StatelessWidget {
         controller: controller,
         onChanged: onChanged,
         textInputAction: TextInputAction.search,
-        style: const TextStyle(fontSize: 14, color: AppColors.ink),
+        style: TextStyle(fontSize: 14, color: AppColors.ink),
         decoration: InputDecoration(
           isDense: true,
           filled: true,
           fillColor: AppColors.surface,
           hintText: 'Search cafes, Lahug, IT Park...',
-          hintStyle: const TextStyle(fontSize: 14, color: AppColors.inkMuted),
+          hintStyle: TextStyle(fontSize: 14, color: AppColors.inkMuted),
           contentPadding: const EdgeInsets.symmetric(vertical: 11),
           border: border,
           enabledBorder: border,
-          focusedBorder: border.copyWith(borderSide: const BorderSide(color: AppColors.roast, width: 1.2)),
+          focusedBorder: border.copyWith(borderSide: BorderSide(color: AppColors.roast, width: 1.2)),
           prefixIcon: Padding(
             padding: const EdgeInsets.only(left: 15, right: 8),
-            child: SvgPicture.asset('assets/figma/search.svg', width: 19, height: 19),
+            child: KqSvg('assets/figma/search.svg', width: 19, height: 19),
           ),
           prefixIconConstraints: const BoxConstraints(minWidth: 42, minHeight: 42),
           suffixIcon: controller.text.isEmpty
               ? null
               : IconButton(
                   tooltip: 'Clear search',
-                  icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.inkMuted),
+                  icon: Icon(Icons.close_rounded, size: 18, color: AppColors.inkMuted),
                   onPressed: () {
                     controller.clear();
                     onChanged('');
@@ -257,7 +257,7 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const trailingStyle = TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: AppColors.roast);
+    final trailingStyle = TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: AppColors.roast);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: Space.md),
       child: Row(
@@ -268,7 +268,7 @@ class _SectionTitle extends StatelessWidget {
               header: true,
               child: Text(
                 title,
-                style: const TextStyle(fontSize: 20, height: 26 / 20, letterSpacing: -0.1, fontWeight: FontWeight.w700, color: AppColors.ink),
+                style: TextStyle(fontSize: 20, height: 26 / 20, letterSpacing: -0.1, fontWeight: FontWeight.w700, color: AppColors.ink),
               ),
             ),
           ),
@@ -304,7 +304,7 @@ class _LocationPrompt extends ConsumerWidget {
         flat: true,
         child: Row(
           children: [
-            const Icon(Icons.near_me_outlined, color: AppColors.roast),
+            Icon(Icons.near_me_outlined, color: AppColors.roast),
             const SizedBox(width: Space.sm),
             const Expanded(child: Text('Turn on location to see how far each café is and sort by distance.')),
             const SizedBox(width: Space.xs),

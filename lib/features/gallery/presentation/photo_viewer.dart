@@ -132,8 +132,8 @@ class _PhotoViewerState extends ConsumerState<PhotoViewer> {
       backgroundColor: AppColors.espresso,
       appBar: AppBar(
         backgroundColor: AppColors.espresso,
-        foregroundColor: AppColors.cream,
-        title: Text(p.cafeName, style: AppTypography.title.copyWith(color: AppColors.cream)),
+        foregroundColor: AppColors.creamFixed,
+        title: Text(p.cafeName, style: AppTypography.title.copyWith(color: AppColors.creamFixed)),
         actions: [
           if (!mine)
             IconButton(tooltip: 'Report photo', icon: const Icon(Icons.flag_outlined), onPressed: () => showReportDialog(context, ref, p.id)),
@@ -145,7 +145,7 @@ class _PhotoViewerState extends ConsumerState<PhotoViewer> {
           Expanded(child: InteractiveViewer(child: Center(child: StorageImage(path: p.storagePath, fit: BoxFit.contain, memCacheWidth: 1400)))),
           Container(
             width: double.infinity,
-            color: AppColors.cream,
+            color: AppColors.creamFixed,
             padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.lg),
             child: SafeArea(
               top: false,
@@ -192,7 +192,7 @@ Future<void> showReportDialog(BuildContext context, WidgetRef ref, String photoI
     context: context,
     builder: (c) => StatefulBuilder(
       builder: (c, setState) => AlertDialog(
-        title: const Text('Report this photo', style: AppTypography.title),
+        title: Text('Report this photo', style: AppTypography.title),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -237,9 +237,9 @@ Future<void> showPrivacyChoice(BuildContext context, WidgetRef ref, {required St
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Share your quest photo?', style: AppTypography.headline),
+            Text('Share your quest photo?', style: AppTypography.headline),
             const SizedBox(height: Space.xs),
-            Text('Public photos appear in the café’s gallery. Private photos are only visible to you. You can change this later in your Passport.',
+            Text('Public photos appear in the café’s gallery. Private photos are only visible to you. You can change this later in your Stash.',
                 style: Theme.of(c).textTheme.bodyMedium?.copyWith(color: AppColors.inkMuted)),
             const SizedBox(height: Space.lg),
             KqButton(

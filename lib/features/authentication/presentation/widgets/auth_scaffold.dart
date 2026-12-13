@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../../shared/widgets/kq_svg.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/state_views.dart';
@@ -47,7 +47,7 @@ class AuthScaffold extends StatelessWidget {
                       Text(
                         title,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 24,
                           height: 30 / 24,
                           fontWeight: FontWeight.w700,
@@ -77,10 +77,10 @@ class AuthScaffold extends StatelessWidget {
 }
 
 /// 12px muted body text used for subtitles, dividers and switch links.
-const authSmallText = TextStyle(fontSize: 12, height: 18 / 12, letterSpacing: 0.1, color: AppColors.inkMuted);
+final authSmallText = TextStyle(fontSize: 12, height: 18 / 12, letterSpacing: 0.1, color: AppColors.inkMuted);
 
 /// Underlined 12px espresso link text ("Forgot Password?", "Sign Up").
-const authLinkText = TextStyle(
+final authLinkText = TextStyle(
   fontSize: 12,
   height: 18 / 12,
   letterSpacing: 0.1,
@@ -153,12 +153,12 @@ class SocialSignInButtons extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(horizontal: Space.md),
           child: Row(
             children: [
-              const Expanded(child: Divider(color: AppColors.latte)),
+              Expanded(child: Divider(color: AppColors.latte)),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: Space.sm),
                 child: Text('Or $verb with', style: authSmallText),
               ),
-              const Expanded(child: Divider(color: AppColors.latte)),
+              Expanded(child: Divider(color: AppColors.latte)),
             ],
           ),
         ),
@@ -202,15 +202,15 @@ class _RoundSocialButton extends StatelessWidget {
       child: Tooltip(
         message: label,
         child: Material(
-          color: Colors.white,
-          shape: const CircleBorder(side: BorderSide(color: AppColors.latte)),
+          color: AppColors.surface,
+          shape: CircleBorder(side: BorderSide(color: AppColors.latte)),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
             child: SizedBox(
               width: 48,
               height: 48,
-              child: Center(child: SvgPicture.asset(asset, width: size, height: size)),
+              child: Center(child: KqSvg(asset, width: size, height: size)),
             ),
           ),
         ),

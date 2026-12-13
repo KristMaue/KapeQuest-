@@ -68,7 +68,7 @@ class _Step extends StatelessWidget {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(Space.sm),
-            decoration: const BoxDecoration(color: AppColors.foam, borderRadius: BorderRadius.all(Radii.sm)),
+            decoration: BoxDecoration(color: AppColors.foam, borderRadius: BorderRadius.all(Radii.sm)),
             child: SelectableText(code, style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5)),
           ),
         ],

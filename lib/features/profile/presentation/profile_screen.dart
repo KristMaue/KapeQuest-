@@ -6,6 +6,7 @@ import '../../../core/routing/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/theme/theme_mode_controller.dart';
 import '../../../core/utils/errors.dart';
 import '../../../shared/models/app_user.dart';
 import '../../../shared/models/cafe.dart';
@@ -39,7 +40,7 @@ class ProfileScreen extends ConsumerWidget {
           loading: () => const LoadingView(),
           error: (e, _) => ErrorView(message: friendlyError(e), onRetry: () => ref.invalidate(currentUserProvider)),
           data: (user) {
-            if (user == null) return const LoadingView(message: 'Setting up your passport…');
+            if (user == null) return const LoadingView(message: 'Setting up your stash…');
             return RefreshIndicator(
               color: AppColors.roast,
               onRefresh: () async => ref.invalidate(checkinCountProvider),
@@ -49,6 +50,11 @@ class ProfileScreen extends ConsumerWidget {
                   PageHeader(
                     title: 'Profile',
                     actions: [
+                      IconButton(
+                        tooltip: AppColors.isDark ? 'Switch to light mode' : 'Switch to dark mode',
+                        icon: Icon(AppColors.isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
+                        onPressed: () => ref.read(themeModeProvider.notifier).toggle(AppColors.isDark ? Brightness.dark : Brightness.light),
+                      ),
                       IconButton(tooltip: 'Settings', icon: const Icon(Icons.settings_outlined), onPressed: () => context.push(Routes.settings)),
                     ],
                   ),
@@ -67,7 +73,7 @@ class ProfileScreen extends ConsumerWidget {
                       child: Column(children: [
                         if (isAdmin)
                           ListTile(
-                            leading: const Icon(Icons.admin_panel_settings_outlined, color: AppColors.roast),
+                            leading: Icon(Icons.admin_panel_settings_outlined, color: AppColors.roast),
                             title: const Text('Admin dashboard'),
                             trailing: const Icon(Icons.chevron_right),
                             onTap: () => context.push(Routes.admin),
@@ -92,32 +98,58 @@ class ProfileScreen extends ConsumerWidget {
   }
 }
 
+/// The profile's focal point: a large centred avatar, then name, email and
+/// level, then XP progress. Capped in width so it stays balanced on tablets.
 class _IdentityCard extends StatelessWidget {
   const _IdentityCard({required this.user});
   final AppUser user;
 
+  static const _avatarRadius = 52.0;
+
   @override
   Widget build(BuildContext context) {
-    return KqCard(
-      padding: const EdgeInsets.all(Space.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(children: [
-            UserAvatar(name: user.displayName, url: user.avatarUrl, radius: 32),
-            const SizedBox(width: Space.md),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(user.displayName, style: AppTypography.title),
-                if (user.email != null) Text(user.email!, style: Theme.of(context).textTheme.bodySmall),
-                const SizedBox(height: 4),
-                Pill(label: 'Level ${user.level.level} · ${user.level.title}', color: AppColors.terracotta, dense: true),
-              ]),
-            ),
-          ]),
-          const SizedBox(height: Space.lg),
-          XpProgress(xp: user.xp),
-        ],
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 520),
+        child: KqCard(
+          padding: const EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, Space.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // A thin ring sets the avatar off from the card.
+              Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.caramel.withValues(alpha: 0.6), width: 2),
+                ),
+                child: UserAvatar(name: user.displayName, url: user.avatarUrl, radius: _avatarRadius),
+              ),
+              const SizedBox(height: Space.md),
+              Text(
+                user.displayName,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.headline.copyWith(fontSize: 22),
+              ),
+              if (user.email != null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  user.email!,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+              const SizedBox(height: Space.sm),
+              Pill(label: 'Level ${user.level.level} · ${user.level.title}', color: AppColors.terracotta),
+              const SizedBox(height: Space.lg),
+              XpProgress(xp: user.xp),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -136,7 +168,7 @@ class _Stats extends ConsumerWidget {
     Widget stat(String value, String label) => Expanded(
           child: Column(children: [
             Text(value, style: AppTypography.headline.copyWith(fontSize: 24)),
-            Text(label, textAlign: TextAlign.center, style: AppTypography.overline.copyWith(color: AppColors.inkMuted, fontSize: 9.5)),
+            Text(label, textAlign: TextAlign.center, style: AppTypography.overline.copyWith(color: AppColors.inkMuted, fontSize: 10.5, letterSpacing: 0.8)),
           ]),
         );
     return KqCard(
@@ -165,7 +197,7 @@ class _Favorites extends ConsumerWidget {
         SectionHeader('Favorite cafés · ${cafes.length}'),
         const SizedBox(height: Space.xs),
         if (cafes.isEmpty)
-          const Padding(
+          Padding(
             padding: Space.page,
             child: Text('Tap the heart on any café to save it here.', style: TextStyle(color: AppColors.inkMuted)),
           )
@@ -210,7 +242,7 @@ class _Achievements extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionHeader('Achievements', actionLabel: 'View passport', onAction: () => context.go(Routes.passport)),
+        SectionHeader('Achievements', actionLabel: 'View stash', onAction: () => context.go(Routes.passport)),
         const SizedBox(height: Space.xs),
         Padding(
           padding: Space.page,

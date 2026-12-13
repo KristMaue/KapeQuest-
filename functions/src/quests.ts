@@ -282,7 +282,7 @@ export const submitQuest = onCall({ region: REGION, enforceAppCheck }, async (re
     cafeId,
   });
   for (const b of outcome.earned) {
-    await notifyUser(uid, "rewards", { type: "badge", title: "New badge unlocked", body: b.name, route: "/passport" });
+    await notifyUser(uid, "rewards", { type: "badge", title: "New badge added to your Stash!", body: b.name, route: "/passport" });
   }
   if (outcome.xpResult.levelAfter > outcome.xpResult.levelBefore) {
     await notifyUser(uid, "rewards", {

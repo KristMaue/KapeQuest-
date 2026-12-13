@@ -51,7 +51,7 @@ class AdminHomeScreen extends ConsumerWidget {
         initialTexts: const [''],
         builder: (d, ctrl) => StatefulBuilder(
           builder: (d, setState) => AlertDialog(
-            title: const Text('Manage administrators', style: AppTypography.title),
+            title: Text('Manage administrators', style: AppTypography.title),
             content: Column(mainAxisSize: MainAxisSize.min, children: [
               TextField(controller: ctrl[0], keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'User email')),
               SwitchListTile(
@@ -136,7 +136,7 @@ class _Metric extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         width: 104,
         padding: const EdgeInsets.all(Space.sm),
-        decoration: const BoxDecoration(color: AppColors.foam, borderRadius: Radii.card),
+        decoration: BoxDecoration(color: AppColors.foam, borderRadius: Radii.card),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(value, style: AppTypography.headline.copyWith(fontSize: 22)),
           Text(label, style: Theme.of(context).textTheme.bodySmall),

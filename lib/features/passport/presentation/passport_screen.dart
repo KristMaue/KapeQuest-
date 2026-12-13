@@ -45,7 +45,7 @@ class PassportScreen extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.only(bottom: Space.xxl),
             children: [
-              const PageHeader(title: 'Passport', subtitle: 'Your Cebu café journey'),
+              const PageHeader(title: 'Your Stash', subtitle: 'Your Cebu café rewards'),
               Padding(
                 padding: Space.page,
                 child: KqCard(
@@ -103,7 +103,7 @@ class _StampShelf extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionHeader('Café passport'),
+        const SectionHeader('Café stamps'),
         Padding(
           padding: Space.page,
           child: Row(children: [
@@ -116,7 +116,7 @@ class _StampShelf extends StatelessWidget {
         if (stamps.isEmpty)
           EmptyView(
             icon: Icons.local_cafe_outlined,
-            title: 'Your passport is empty',
+            title: 'Your stash is empty',
             message: 'Check in at a café to collect your first visit stamp.',
             actionLabel: 'Find a café',
             onAction: () => context.go(Routes.explore),
@@ -291,7 +291,7 @@ class _BadgeSection extends ConsumerWidget {
                 final e = earned[b.id];
                 return Semantics(
                   button: true,
-                  label: '${b.name}, ${b.rarity}, ${e == null ? 'locked' : 'earned'}',
+                  label: '${b.name}, ${b.rarity}, ${e == null ? 'unclaimed' : 'earned'}',
                   excludeSemantics: true,
                   child: InkWell(
                     borderRadius: Radii.card,
@@ -302,8 +302,16 @@ class _BadgeSection extends ConsumerWidget {
                       const SizedBox(height: 6),
                       Text(b.name, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis,
                           style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: e == null ? AppColors.inkFaint : AppColors.ink)),
-                      Text(b.isRare ? 'Rare' : 'Common',
-                          style: TextStyle(fontSize: 10, color: b.isRare ? AppColors.goldDeep : AppColors.inkMuted)),
+                      // Unclaimed badges are greyed out; say so in words too.
+                      if (e == null)
+                        Row(mainAxisSize: MainAxisSize.min, children: [
+                          Icon(Icons.lock_outline_rounded, size: 10, color: AppColors.inkFaint),
+                          const SizedBox(width: 2),
+                          Text('Unclaimed · ${b.isRare ? 'Rare' : 'Common'}', style: TextStyle(fontSize: 10, color: AppColors.inkFaint)),
+                        ])
+                      else
+                        Text(b.isRare ? 'Rare' : 'Common',
+                            style: TextStyle(fontSize: 10, color: b.isRare ? AppColors.goldDeep : AppColors.inkMuted)),
                     ]),
                   ),
                 );
@@ -334,7 +342,7 @@ class _BadgeSection extends ConsumerWidget {
               const SizedBox(height: Space.sm),
               Text(
                 e == null
-                    ? 'Not earned yet. Complete a matching quest to unlock it.'
+                    ? 'Unclaimed. Complete a matching quest to add it to your Stash.'
                     : 'Earned ${e.earnedAt == null ? '' : DateFormat.yMMMMd().format(e.earnedAt!)}',
                 style: Theme.of(c).textTheme.bodySmall,
               ),
@@ -356,7 +364,7 @@ class _MyPhotosSection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SectionHeader('My quest photos'),
-        const Padding(
+        Padding(
           padding: Space.page,
           child: Text('Tap a photo to make it public or private, or delete it.', style: TextStyle(fontSize: 12, color: AppColors.inkMuted)),
         ),

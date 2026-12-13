@@ -11,10 +11,12 @@ import 'kq_button.dart';
 
 /// One reward line in the celebration dialog, e.g. "+20 XP".
 class RewardLine {
-  const RewardLine(this.icon, this.text, {this.color = AppColors.roast});
+  // ignore: prefer_initializing_formals
+  const RewardLine(this.icon, this.text, {Color? color}) : _color = color;
   final IconData icon;
   final String text;
-  final Color color;
+  final Color? _color;
+  Color get color => _color ?? AppColors.roast;
 }
 
 /// Confetti, a haptic, and a short summary. Used for check-in stamps, quest
@@ -137,7 +139,7 @@ class _CelebrationDialogState extends State<_CelebrationDialog> {
             numberOfParticles: 24,
             emissionFrequency: 0.08,
             gravity: 0.25,
-            colors: const [AppColors.terracotta, AppColors.sage, AppColors.gold, AppColors.roast, AppColors.cream],
+            colors: [AppColors.terracotta, AppColors.sage, AppColors.gold, AppColors.roast, AppColors.creamFixed],
           ),
         ),
       ],

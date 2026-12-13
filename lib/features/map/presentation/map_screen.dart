@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../shared/widgets/kq_svg.dart';
 import '../../../core/routing/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -194,7 +194,7 @@ class _MapScreenState extends ConsumerState<MapScreen> with TickerProviderStateM
                     snap: true,
                     snapSizes: const [0.16, 0.45],
                     builder: (context, scroll) => DecoratedBox(
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: AppColors.surface,
                         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
                         border: Border(top: BorderSide(color: AppColors.latte)),
@@ -227,7 +227,7 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
         border: Border(bottom: BorderSide(color: AppColors.latte)),
       ),
@@ -237,7 +237,7 @@ class _Header extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(Space.md, 12, Space.md, 13),
           child: Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -250,13 +250,13 @@ class _Header extends StatelessWidget {
                 tooltip: filtering ? 'Search and filters (active)' : 'Search and filters',
                 onTap: onFilter,
                 badge: filtering,
-                child: const Icon(Icons.tune_rounded, size: 20, color: AppColors.roast),
+                child: Icon(Icons.tune_rounded, size: 20, color: AppColors.roast),
               ),
               const SizedBox(width: Space.xs),
               _RoundButton(
                 tooltip: 'Center on my GPS location',
                 onTap: onLocate,
-                child: SvgPicture.asset('assets/figma/locate.svg', width: 20, height: 20),
+                child: KqSvg('assets/figma/locate.svg', width: 20, height: 20),
               ),
             ],
           ),
@@ -284,7 +284,7 @@ class _RoundButton extends StatelessWidget {
         excludeSemantics: true,
         child: Material(
           color: AppColors.parchment,
-          shape: CircleBorder(side: bordered ? const BorderSide(color: AppColors.latte) : BorderSide.none),
+          shape: CircleBorder(side: bordered ? BorderSide(color: AppColors.latte) : BorderSide.none),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
@@ -299,7 +299,7 @@ class _RoundButton extends StatelessWidget {
                     Positioned(
                       right: 9,
                       top: 9,
-                      child: Container(width: 8, height: 8, decoration: const BoxDecoration(color: AppColors.terracotta, shape: BoxShape.circle)),
+                      child: Container(width: 8, height: 8, decoration: BoxDecoration(color: AppColors.terracotta, shape: BoxShape.circle)),
                     ),
                 ],
               ),
@@ -320,7 +320,7 @@ class _Legend extends StatelessWidget {
     Widget item(Color c, String label) => Row(mainAxisSize: MainAxisSize.min, children: [
           Container(width: 10, height: 10, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
           const SizedBox(width: 6),
-          Text(label, style: const TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: AppColors.ink)),
+          Text(label, style: TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: AppColors.ink)),
         ]);
     return Container(
       padding: const EdgeInsets.all(11),
@@ -351,7 +351,7 @@ class _Handle extends StatelessWidget {
           margin: const EdgeInsets.symmetric(vertical: Space.sm),
           width: 40,
           height: 4,
-          decoration: const BoxDecoration(color: AppColors.latte, borderRadius: BorderRadius.all(Radii.pill)),
+          decoration: BoxDecoration(color: AppColors.latte, borderRadius: BorderRadius.all(Radii.pill)),
         ),
       );
 }
@@ -392,7 +392,7 @@ class _CafeList extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: Space.md),
           child: Text(
             '${views.length} café${views.length == 1 ? '' : 's'} on the map',
-            style: const TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w600, color: AppColors.ink),
+            style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w600, color: AppColors.ink),
           ),
         ),
         const SizedBox(height: Space.xs),
@@ -413,13 +413,13 @@ class _CafeList extends StatelessWidget {
                 child: Text(v.cafe.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.ink)),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.ink)),
               ),
               if (v.cafe.verified) ...[const SizedBox(width: 4), const VerifiedMark(size: 14)],
               if (v.cafe.isSample) ...[const SizedBox(width: 6), const SampleTag()],
             ]),
-            subtitle: Text(_mapMeta(v), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.inkMuted)),
-            trailing: SvgPicture.asset('assets/figma/chevron_right.svg', width: 18, height: 18),
+            subtitle: Text(_mapMeta(v), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.inkMuted)),
+            trailing: KqSvg('assets/figma/chevron_right.svg', width: 18, height: 18),
           ),
       ],
     );
@@ -466,7 +466,7 @@ class _SelectedCafeCard extends ConsumerWidget {
                     children: [
                       Row(children: [
                         Text(_stampLabel(stamp?.state),
-                            style: const TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: AppColors.roast)),
+                            style: TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: AppColors.roast)),
                         if (cafe.isSample) ...[const SizedBox(width: 6), const SampleTag()],
                       ]),
                       const SizedBox(height: 3),
@@ -475,13 +475,13 @@ class _SelectedCafeCard extends ConsumerWidget {
                           child: Text(cafe.name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 18, height: 24 / 18, fontWeight: FontWeight.w600, color: AppColors.ink)),
+                              style: TextStyle(fontSize: 18, height: 24 / 18, fontWeight: FontWeight.w600, color: AppColors.ink)),
                         ),
                         if (cafe.verified) ...[const SizedBox(width: 4), const VerifiedMark()],
                       ]),
                       Text(_mapMeta(view),
                           maxLines: 2,
-                          style: const TextStyle(fontSize: 12, height: 18 / 12, letterSpacing: 0.1, color: AppColors.inkMuted)),
+                          style: TextStyle(fontSize: 12, height: 18 / 12, letterSpacing: 0.1, color: AppColors.inkMuted)),
                     ],
                   ),
                 ),
@@ -493,13 +493,13 @@ class _SelectedCafeCard extends ConsumerWidget {
                     tooltip: 'Open full cafe details',
                     bordered: false,
                     onTap: () => context.push(Routes.cafe(cafe.id)),
-                    child: SvgPicture.asset('assets/figma/expand.svg', width: 20, height: 20),
+                    child: KqSvg('assets/figma/expand.svg', width: 20, height: 20),
                   ),
                   const SizedBox(height: 4),
                   IconButton(
                     tooltip: 'Close',
                     visualDensity: VisualDensity.compact,
-                    icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.inkMuted),
+                    icon: Icon(Icons.close_rounded, size: 18, color: AppColors.inkMuted),
                     onPressed: () => ref.read(selectedMapCafeProvider.notifier).select(null),
                   ),
                 ],
@@ -567,7 +567,7 @@ class _ActionPill extends StatelessWidget {
     final enabled = onTap != null;
     final pill = Material(
       color: dark ? AppColors.roast : AppColors.parchment,
-      shape: StadiumBorder(side: dark ? BorderSide.none : const BorderSide(color: AppColors.latte)),
+      shape: StadiumBorder(side: dark ? BorderSide.none : BorderSide(color: AppColors.latte)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: enabled
@@ -585,8 +585,8 @@ class _ActionPill extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 // Light pills tint the icon ink so the white check-in pin stays visible.
-                SvgPicture.asset(icon,
-                    width: 16, height: 16, colorFilter: dark ? null : const ColorFilter.mode(AppColors.ink, BlendMode.srcIn)),
+                KqSvg(icon,
+                    width: 16, height: 16, colorFilter: dark ? null : ColorFilter.mode(AppColors.ink, BlendMode.srcIn)),
                 const SizedBox(width: 4),
                 Text(label,
                     style: TextStyle(
@@ -666,7 +666,7 @@ class _SearchFilterSheetState extends ConsumerState<_SearchFilterSheet> {
                   hintText: 'Search cafes, Lahug, IT Park...',
                   prefixIcon: Padding(
                     padding: const EdgeInsets.only(left: 15, right: 8),
-                    child: SvgPicture.asset('assets/figma/search.svg', width: 19, height: 19),
+                    child: KqSvg('assets/figma/search.svg', width: 19, height: 19),
                   ),
                   prefixIconConstraints: const BoxConstraints(minWidth: 42, minHeight: 42),
                   suffixIcon: _search.text.isEmpty
@@ -721,7 +721,7 @@ class _Attribution extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
           decoration: BoxDecoration(color: AppColors.surface.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(4)),
-          child: const Text('© OpenStreetMap contributors', style: TextStyle(fontSize: 10, color: AppColors.inkMuted)),
+          child: Text('© OpenStreetMap contributors', style: TextStyle(fontSize: 10, color: AppColors.inkMuted)),
         ),
       ),
     );

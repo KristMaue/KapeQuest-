@@ -32,7 +32,7 @@ Future<void> showBallotSheet(BuildContext context, WidgetRef ref, {String? addCa
     context,
     title: outcome == 'cast' ? 'Vote cast!' : 'Ballot updated',
     message: 'Your ranking counts toward this week’s Café of the Week. You can edit it until Sunday 11:59 PM.',
-    hero: const Icon(Icons.how_to_vote_rounded, size: 56, color: AppColors.terracotta),
+    hero: Icon(Icons.how_to_vote_rounded, size: 56, color: AppColors.terracotta),
     buttonLabel: 'Done',
   );
   if (context.mounted) await askForPushIfUseful(context, ref);
@@ -96,7 +96,7 @@ class _BallotSheetState extends ConsumerState<_BallotSheet> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.lg),
             children: [
-              const Text('Rank your cafés', style: AppTypography.headline),
+              Text('Rank your cafés', style: AppTypography.headline),
               const SizedBox(height: Space.xxs),
               Text(
                 'Pick up to 5 cafés you checked in at this week and drag to order them. 1st gets 5 points, 5th gets 1.',
@@ -135,7 +135,7 @@ class _BallotSheetState extends ConsumerState<_BallotSheet> {
                     return Container(
                       key: ValueKey(id),
                       margin: const EdgeInsets.only(bottom: Space.xs),
-                      decoration: const BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.all(Radii.sm), boxShadow: Shadows.soft),
+                      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.all(Radii.sm), boxShadow: Shadows.soft),
                       child: ListTile(
                         leading: CircleAvatar(
                           backgroundColor: i == 0 ? AppColors.gold : AppColors.foam,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/routing/app_router.dart';
@@ -7,14 +8,63 @@ import 'features/notifications/notification_service.dart';
 import 'core/services/app_keys.dart';
 import 'core/services/firebase_bootstrap.dart';
 import 'core/services/providers.dart';
+import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/theme_mode_controller.dart';
 import 'shared/widgets/backend_setup_screen.dart';
 
-class KapeQuestApp extends ConsumerWidget {
+class KapeQuestApp extends ConsumerStatefulWidget {
   const KapeQuestApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<KapeQuestApp> createState() => _KapeQuestAppState();
+}
+
+class _KapeQuestAppState extends ConsumerState<KapeQuestApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // Follow the phone's light/dark setting when the user picked "System".
+  @override
+  void didChangePlatformBrightness() {
+    if (ref.read(themeModeProvider) == ThemeMode.system) setState(() {});
+  }
+
+  Brightness _brightness(ThemeMode mode) => switch (mode) {
+        ThemeMode.light => Brightness.light,
+        ThemeMode.dark => Brightness.dark,
+        ThemeMode.system => WidgetsBinding.instance.platformDispatcher.platformBrightness,
+      };
+
+  /// Screens read [AppColors] directly, so a palette switch has to rebuild
+  /// every widget, not just the ones that depend on [Theme]. Marking each
+  /// element dirty rebuilds them in place, keeping navigation, scroll
+  /// positions and form input. Allowed here because they are all
+  /// descendants of the widget being built.
+  void _rebuildAll() {
+    void mark(Element e) {
+      e.markNeedsBuild();
+      e.visitChildren(mark);
+    }
+
+    (context as Element).visitChildren(mark);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final brightness = _brightness(ref.watch(themeModeProvider));
+    if (AppColors.applyBrightness(brightness)) _rebuildAll();
+    final theme = AppTheme.current();
+
     final backend = ref.watch(bootstrapResultProvider);
     if (backend.isReady) {
       // Register this device for push while signed in; unregister on sign-out.
@@ -36,7 +86,7 @@ class KapeQuestApp extends ConsumerWidget {
       return MaterialApp(
         title: 'KapeQuest',
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.light(),
+        theme: theme,
         home: BackendSetupScreen(result: backend),
       );
     }
@@ -44,7 +94,7 @@ class KapeQuestApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'KapeQuest',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
+      theme: theme,
       scaffoldMessengerKey: scaffoldMessengerKey,
       routerConfig: ref.watch(routerProvider),
       builder: (context, child) {
@@ -60,7 +110,11 @@ class KapeQuestApp extends ConsumerWidget {
             child: content,
           );
         }
-        return content;
+        // Status bar icons that contrast with the page on screens without an app bar.
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: AppColors.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+          child: content,
+        );
       },
     );
   }

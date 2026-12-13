@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../shared/widgets/kq_svg.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
@@ -46,7 +46,7 @@ class CafeGalleryScreen extends ConsumerWidget {
               tooltip: 'Add quest photo',
               dark: true,
               onTap: () => context.pop(galleryAddPhotoResult),
-              child: SvgPicture.asset('assets/figma/camera_add.svg', width: 20, height: 20),
+              child: KqSvg('assets/figma/camera_add.svg', width: 20, height: 20),
             ),
           ),
           Expanded(
@@ -102,7 +102,7 @@ class _PolicyNote extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Expanded(
+          Expanded(
             child: Text(
               'Public quest captures only · ${CafeGalleryScreen.autoHideReports} reports auto-hide for review.',
               style: TextStyle(fontSize: 12, height: 18 / 12, letterSpacing: 0.1, color: AppColors.inkMuted),
@@ -111,7 +111,7 @@ class _PolicyNote extends StatelessWidget {
           const SizedBox(width: Space.sm),
           Text(
             '$count photo${count == 1 ? '' : 's'}',
-            style: const TextStyle(fontFamily: AppTypography.mono, fontSize: 13, height: 18 / 13, fontWeight: FontWeight.w500, color: AppColors.roast),
+            style: TextStyle(fontFamily: AppTypography.mono, fontSize: 13, height: 18 / 13, fontWeight: FontWeight.w500, color: AppColors.roast),
           ),
         ],
       ),
@@ -130,7 +130,7 @@ class _PhotoCard extends ConsumerWidget {
     final mine = ref.watch(authStateProvider).value?.uid == photo.uid;
     return Material(
       color: AppColors.surface,
-      shape: RoundedRectangleBorder(borderRadius: Radii.card, side: const BorderSide(color: AppColors.latte)),
+      shape: RoundedRectangleBorder(borderRadius: Radii.card, side: BorderSide(color: AppColors.latte)),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -165,14 +165,14 @@ class _PhotoCard extends ConsumerWidget {
                     child: Text(handle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: AppColors.inkMuted)),
+                        style: TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: AppColors.inkMuted)),
                   ),
                   if (!mine)
                     IconButton(
                       tooltip: 'Report photo',
                       constraints: const BoxConstraints.tightFor(width: 36, height: 36),
                       padding: EdgeInsets.zero,
-                      icon: SvgPicture.asset('assets/figma/flag.svg', width: 18, height: 18),
+                      icon: KqSvg('assets/figma/flag.svg', width: 18, height: 18),
                       onPressed: () => showReportDialog(context, ref, photo.id),
                     ),
                 ],

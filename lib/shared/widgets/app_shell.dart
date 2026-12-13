@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
+import 'kq_svg.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/haptics.dart';
 
 /// Bottom navigation (Figma "Nav - Primary navigation"). Café details,
 /// quests and galleries open from a café, not from here.
 ///
-/// The Figma nav has four tabs; Passport is kept as a fifth because the SDD
+/// The Figma nav has four tabs; Stash (formerly Passport) is kept as a fifth because the SDD
 /// requires it. It uses a Material icon in the same size and colours.
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.shell});
@@ -18,7 +18,7 @@ class AppShell extends StatelessWidget {
     (svg: 'assets/figma/nav_explore.svg', activeSvg: 'assets/figma/nav_explore_active.svg', icon: null, label: 'Explore'),
     (svg: 'assets/figma/nav_map.svg', activeSvg: 'assets/figma/nav_map_active.svg', icon: null, label: 'Map'),
     (svg: 'assets/figma/nav_leaderboard.svg', activeSvg: null, icon: null, label: 'Leaderboard'),
-    (svg: null, activeSvg: null, icon: Icons.menu_book_outlined, label: 'Passport'),
+    (svg: null, activeSvg: null, icon: Icons.menu_book_outlined, label: 'Stash'),
     (svg: 'assets/figma/nav_profile.svg', activeSvg: null, icon: null, label: 'Profile'),
   ];
 
@@ -27,7 +27,7 @@ class AppShell extends StatelessWidget {
     return Scaffold(
       body: shell,
       bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColors.surface,
           border: Border(top: BorderSide(color: AppColors.latte)),
         ),
@@ -82,7 +82,7 @@ class _NavItem extends StatelessWidget {
                   width: 22,
                   height: 22,
                   child: item.svg != null
-                      ? SvgPicture.asset((active ? item.activeSvg : null) ?? item.svg!, width: 22, height: 22, colorFilter: ColorFilter.mode(color, BlendMode.srcIn))
+                      ? KqSvg((active ? item.activeSvg : null) ?? item.svg!, width: 22, height: 22, colorFilter: ColorFilter.mode(color, BlendMode.srcIn))
                       : Icon(item.icon, size: 22, color: color),
                 ),
                 const SizedBox(height: 2),

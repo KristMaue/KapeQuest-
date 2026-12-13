@@ -1,9 +1,9 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../shared/widgets/kq_svg.dart';
 import '../../../core/routing/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -121,12 +121,12 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                     width: 18,
                     height: 18,
                     decoration: BoxDecoration(
-                      color: _consent ? AppColors.roast : Colors.white,
+                      color: _consent ? AppColors.roast : AppColors.surface,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: _consent ? Colors.transparent : AppColors.latte),
                     ),
                     alignment: Alignment.center,
-                    child: _consent ? SvgPicture.asset('assets/figma/check.svg', width: 16, height: 16) : null,
+                    child: _consent ? KqSvg('assets/figma/check.svg', width: 16, height: 16) : null,
                   ),
                   const SizedBox(width: Space.xs),
                   Text.rich(

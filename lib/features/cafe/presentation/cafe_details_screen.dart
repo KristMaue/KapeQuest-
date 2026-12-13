@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../shared/widgets/kq_svg.dart';
 import '../../../core/routing/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -126,8 +126,8 @@ class _CafeDetailsScreenState extends ConsumerState<CafeDetailsScreen> {
                             children: [
                               _HeroButton(
                                 tooltip: 'Back',
-                                onTap: () => context.pop(),
-                                child: SvgPicture.asset('assets/figma/back.svg', width: 20, height: 20),
+                                onTap: () => context.canPop() ? context.pop() : context.go(Routes.explore),
+                                child: KqSvg('assets/figma/back.svg', width: 20, height: 20),
                               ),
                               const Spacer(),
                               FavoriteButton(cafeId: cafe.id, cafeName: cafe.name),
@@ -143,7 +143,7 @@ class _CafeDetailsScreenState extends ConsumerState<CafeDetailsScreen> {
                   child: Transform.translate(
                     offset: const Offset(0, -20),
                     child: Container(
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: AppColors.surface,
                         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
                         border: Border(top: BorderSide(color: AppColors.latte)),
@@ -166,7 +166,7 @@ class _CafeDetailsScreenState extends ConsumerState<CafeDetailsScreen> {
                             children: [
                               _PillAction(
                                 label: 'Directions',
-                                icon: SvgPicture.asset('assets/figma/directions.svg', width: 18, height: 18),
+                                icon: KqSvg('assets/figma/directions.svg', width: 18, height: 18),
                                 onTap: cafe.hasLocation ? () => _directions(cafe) : null,
                               ),
                               const SizedBox(width: Space.xs),
@@ -176,7 +176,7 @@ class _CafeDetailsScreenState extends ConsumerState<CafeDetailsScreen> {
                                     : _PillAction(
                                         label: 'Check In (${cafe.checkInRadiusM} m)',
                                         dark: true,
-                                        icon: SvgPicture.asset('assets/figma/checkin_pin.svg', width: 18, height: 18),
+                                        icon: KqSvg('assets/figma/checkin_pin.svg', width: 18, height: 18),
                                         onTap: () => _openCheckIn(cafe),
                                       ),
                               ),
@@ -233,9 +233,9 @@ class _HeroButton extends StatelessWidget {
   }
 }
 
-const _sectionTitle = TextStyle(fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w600, color: AppColors.ink);
-const _small = TextStyle(fontSize: 12, height: 18 / 12, letterSpacing: 0.1, color: AppColors.inkMuted);
-const _smallLink = TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: AppColors.roast);
+final _sectionTitle = TextStyle(fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w600, color: AppColors.ink);
+final _small = TextStyle(fontSize: 12, height: 18 / 12, letterSpacing: 0.1, color: AppColors.inkMuted);
+final _smallLink = TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: AppColors.roast);
 
 /// Name + standing chip, address · distance, open status · today's hours.
 class _TitleBlock extends ConsumerWidget {
@@ -271,22 +271,22 @@ class _TitleBlock extends ConsumerWidget {
                   if (cafe.verified)
                     const WidgetSpan(alignment: PlaceholderAlignment.middle, child: Padding(padding: EdgeInsets.only(left: 6), child: VerifiedMark(size: 18))),
                 ]),
-                style: const TextStyle(fontSize: 24, height: 30 / 24, letterSpacing: -0.2, fontWeight: FontWeight.w700, color: AppColors.ink),
+                style: TextStyle(fontSize: 24, height: 30 / 24, letterSpacing: -0.2, fontWeight: FontWeight.w700, color: AppColors.ink),
               ),
             ),
             const SizedBox(width: Space.xs),
             Container(
               margin: const EdgeInsets.only(top: 4),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: const BoxDecoration(color: Color(0xFFE9E1D9), borderRadius: BorderRadius.all(Radii.pill)),
-              child: Text(chip, style: const TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: AppColors.inkMuted)),
+              decoration: BoxDecoration(color: AppColors.isDark ? AppColors.parchment : const Color(0xFFE9E1D9), borderRadius: const BorderRadius.all(Radii.pill)),
+              child: Text(chip, style: TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: AppColors.inkMuted)),
             ),
           ],
         ),
         const SizedBox(height: 4),
         Text(
           [cafe.address.isEmpty ? 'Address not listed' : cafe.address, if (distance != null) '${Geo.formatDistance(distance!)} away'].join(' · '),
-          style: const TextStyle(fontSize: 14, height: 21 / 14, color: AppColors.inkMuted),
+          style: TextStyle(fontSize: 14, height: 21 / 14, color: AppColors.inkMuted),
         ),
         const SizedBox(height: 4),
         Text(
@@ -301,7 +301,7 @@ class _TitleBlock extends ConsumerWidget {
         ),
         if (cafe.description.isNotEmpty) ...[
           const SizedBox(height: Space.sm),
-          Text(cafe.description, style: const TextStyle(fontSize: 14, height: 21 / 14, color: AppColors.ink)),
+          Text(cafe.description, style: TextStyle(fontSize: 14, height: 21 / 14, color: AppColors.ink)),
         ],
       ],
     );
@@ -323,15 +323,15 @@ class _Amenities extends StatelessWidget {
   Widget build(BuildContext context) {
     final chips = <Widget>[
       for (final a in Amenity.values)
-        if (cafe.hasAmenity(a)) _chip(SvgPicture.asset(_icons[a]!.$1, width: 15, height: 15), _icons[a]!.$2),
-      if (cafe.is24h) _chip(const Icon(Icons.nightlight_outlined, size: 15, color: AppColors.roast), 'Open 24/7'),
+        if (cafe.hasAmenity(a)) _chip(KqSvg(_icons[a]!.$1, width: 15, height: 15), _icons[a]!.$2),
+      if (cafe.is24h) _chip(Icon(Icons.nightlight_outlined, size: 15, color: AppColors.roast), 'Open 24/7'),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(cafe.verified ? 'Verified Amenities' : 'Amenities (not yet verified)', style: _sectionTitle),
         const SizedBox(height: Space.xs),
-        if (chips.isEmpty) const Text('No amenities listed', style: _small) else Wrap(spacing: 8, runSpacing: 8, children: chips),
+        if (chips.isEmpty) Text('No amenities listed', style: _small) else Wrap(spacing: 8, runSpacing: 8, children: chips),
       ],
     );
   }
@@ -346,7 +346,7 @@ class _Amenities extends StatelessWidget {
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           icon,
           const SizedBox(width: 4),
-          Text(label, style: const TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: AppColors.ink)),
+          Text(label, style: TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: AppColors.ink)),
         ]),
       );
 }
@@ -362,7 +362,7 @@ class _Ambiance extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text('Shop Ambiance', style: _sectionTitle),
+        Text('Shop Ambiance', style: _sectionTitle),
         const SizedBox(height: Space.xs),
         Row(
           children: [
@@ -446,17 +446,19 @@ class _GalleryAndRank extends ConsumerWidget {
 }
 
 class _Tile extends StatelessWidget {
-  const _Tile({required this.title, required this.line, required this.onTap, this.lineColor = AppColors.inkMuted});
+  // ignore: prefer_initializing_formals
+  const _Tile({required this.title, required this.line, required this.onTap, Color? lineColor}) : _lineColor = lineColor;
   final String title;
   final String line;
   final VoidCallback onTap;
-  final Color lineColor;
+  final Color? _lineColor;
+  Color get lineColor => _lineColor ?? AppColors.inkMuted;
 
   @override
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.parchment,
-      shape: RoundedRectangleBorder(borderRadius: Radii.card, side: const BorderSide(color: AppColors.latte)),
+      shape: RoundedRectangleBorder(borderRadius: Radii.card, side: BorderSide(color: AppColors.latte)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () {
@@ -498,7 +500,7 @@ class _PillAction extends StatelessWidget {
         opacity: onTap == null ? 0.45 : 1,
         child: Material(
           color: dark ? AppColors.roast : AppColors.parchment,
-          shape: StadiumBorder(side: dark ? BorderSide.none : const BorderSide(color: AppColors.latte)),
+          shape: StadiumBorder(side: dark ? BorderSide.none : BorderSide(color: AppColors.latte)),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap == null
@@ -521,7 +523,7 @@ class _PillAction extends StatelessWidget {
                       label,
                       style: dark
                           ? const TextStyle(fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w600, color: Colors.white)
-                          : const TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: AppColors.ink),
+                          : TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: AppColors.ink),
                     ),
                   ],
                 ),
@@ -590,9 +592,9 @@ class _QuestSectionState extends ConsumerState<_QuestSection> {
   @override
   Widget build(BuildContext context) {
     final cafe = widget.cafe;
-    const heading = Text('This Week’s Quest', style: _sectionTitle);
+    final heading = Text('This Week’s Quest', style: _sectionTitle);
     if (cafe.activeQuestId == null) {
-      return const Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         heading,
         SizedBox(height: Space.xs),
         Text('No quest this week. New quests arrive every Monday at 12:00 AM.', style: _small),
@@ -612,7 +614,7 @@ class _QuestSectionState extends ConsumerState<_QuestSection> {
       error: (e, _) => Text(friendlyError(e), style: _small.copyWith(color: AppColors.error)),
       data: (quest) {
         if (quest == null || !quest.isActive) {
-          return const Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             heading,
             SizedBox(height: Space.xs),
             Text('Quest unavailable. Check back after Monday’s quest rotation.', style: _small),
@@ -702,11 +704,11 @@ class QuestCard extends StatelessWidget {
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: const BoxDecoration(color: AppColors.caramel, borderRadius: BorderRadius.all(Radii.pill)),
+                decoration: BoxDecoration(color: AppColors.caramel, borderRadius: BorderRadius.all(Radii.pill)),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  SvgPicture.asset('assets/figma/pin_gold.svg', width: 14, height: 14),
+                  KqSvg('assets/figma/pin_gold.svg', width: 14, height: 14),
                   const SizedBox(width: 4),
-                  Text(rewardLabel, style: const TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: AppColors.ink)),
+                  Text(rewardLabel, style: TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: AppColors.ink)),
                 ]),
               ),
               const Spacer(),
@@ -714,10 +716,10 @@ class QuestCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: Space.xs),
-          Text(quest.title, style: const TextStyle(fontSize: 18, height: 24 / 18, fontWeight: FontWeight.w600, color: AppColors.ink)),
+          Text(quest.title, style: TextStyle(fontSize: 18, height: 24 / 18, fontWeight: FontWeight.w600, color: AppColors.ink)),
           if (quest.instructions.isNotEmpty && quest.instructions != quest.title) ...[
             const SizedBox(height: 4),
-            Text(quest.instructions, style: const TextStyle(fontSize: 14, height: 21 / 14, color: AppColors.inkMuted)),
+            Text(quest.instructions, style: TextStyle(fontSize: 14, height: 21 / 14, color: AppColors.inkMuted)),
           ],
           if (badgeName != null) ...[
             const SizedBox(height: Space.xs),
@@ -760,10 +762,10 @@ class _AboutSection extends StatelessWidget {
       child: ExpansionTile(
         tilePadding: EdgeInsets.zero,
         childrenPadding: const EdgeInsets.only(bottom: Space.sm),
-        title: const Text('Opening Hours & Check-in Radius', style: _sectionTitle),
+        title: Text('Opening Hours & Check-in Radius', style: _sectionTitle),
         children: [
           if (cafe.is24h)
-            const Align(alignment: Alignment.centerLeft, child: Text('Open 24 hours, every day', style: _small))
+            Align(alignment: Alignment.centerLeft, child: Text('Open 24 hours, every day', style: _small))
           else
             for (var d = 1; d <= 7; d++)
               Padding(

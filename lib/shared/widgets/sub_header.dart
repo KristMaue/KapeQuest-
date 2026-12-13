@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
+import 'kq_svg.dart';
+import '../../core/routing/routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import 'wordmark.dart';
@@ -14,7 +15,7 @@ class BrandBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(color: AppColors.surface, border: Border(bottom: BorderSide(color: AppColors.latte))),
+      decoration: BoxDecoration(color: AppColors.surface, border: Border(bottom: BorderSide(color: AppColors.latte))),
       child: SafeArea(
         bottom: false,
         child: Padding(
@@ -41,7 +42,7 @@ class SubHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(color: AppColors.surface, border: Border(bottom: BorderSide(color: AppColors.latte))),
+      decoration: BoxDecoration(color: AppColors.surface, border: Border(bottom: BorderSide(color: AppColors.latte))),
       child: SafeArea(
         top: safeTop,
         bottom: false,
@@ -51,8 +52,8 @@ class SubHeader extends StatelessWidget {
             children: [
               RoundIconButton(
                 tooltip: 'Back',
-                onTap: onBack ?? () => context.pop(),
-                child: SvgPicture.asset('assets/figma/back_small.svg', width: 20, height: 20),
+                onTap: onBack ?? () => context.canPop() ? context.pop() : context.go(Routes.explore),
+                child: KqSvg('assets/figma/back_small.svg', width: 20, height: 20),
               ),
               Expanded(
                 child: Padding(
@@ -63,13 +64,13 @@ class SubHeader extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w600, color: AppColors.ink)),
+                          style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w600, color: AppColors.ink)),
                       if (subtitle != null)
                         Text(subtitle!,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: AppColors.inkMuted)),
+                            style: TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: AppColors.inkMuted)),
                     ],
                   ),
                 ),
@@ -103,7 +104,7 @@ class RoundIconButton extends StatelessWidget {
         excludeSemantics: true,
         child: Material(
           color: dark ? AppColors.roast : AppColors.parchment,
-          shape: CircleBorder(side: dark ? BorderSide.none : const BorderSide(color: AppColors.latte)),
+          shape: CircleBorder(side: dark ? BorderSide.none : BorderSide(color: AppColors.latte)),
           clipBehavior: Clip.antiAlias,
           child: InkWell(onTap: onTap, child: SizedBox(width: size, height: size, child: Center(child: child))),
         ),

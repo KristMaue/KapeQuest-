@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../shared/widgets/kq_svg.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
@@ -34,10 +34,10 @@ const _pages = [
     'Illustration of crowned coffee cup and weekly vote',
   ),
   _Page(
-    'Sip & Collect',
-    'Collect stamps and badges as you explore the coffee scene.',
+    'Sip & Stash',
+    'Build your stash of badges and rewards as you explore the coffee scene.',
     'assets/figma/onboarding_collect.png',
-    'Illustration of coffee passport stamps and reward badge',
+    'Illustration of a stash of café stamps and a reward badge',
   ),
 ];
 
@@ -101,7 +101,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 KqButton(
                   label: _isLast ? 'Get Started' : 'Next',
                   onPressed: _next,
-                  trailing: SvgPicture.asset('assets/figma/arrow_right.svg', width: 18, height: 18),
+                  trailing: KqSvg('assets/figma/arrow_right.svg', width: 18, height: 18, colorFilter: AppColors.isDark ? const ColorFilter.mode(AppColors.peach, BlendMode.srcIn) : null),
                 ),
                 const SizedBox(height: Space.xs),
                 TextButton(
@@ -166,7 +166,7 @@ class _PageBody extends StatelessWidget {
               child: Text(
                 page.body,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 14, height: 21 / 14, color: AppColors.inkMuted),
+                style: TextStyle(fontSize: 14, height: 21 / 14, color: AppColors.inkMuted),
               ),
             ),
           ],

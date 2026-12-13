@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../shared/widgets/kq_svg.dart';
 import '../../../core/routing/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -53,7 +53,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
               tooltip: 'Hall of Fame',
               size: 40,
               onTap: () => context.push(Routes.hallOfFame),
-              child: SvgPicture.asset('assets/figma/crown.svg', width: 18, height: 18, colorFilter: const ColorFilter.mode(AppColors.roast, BlendMode.srcIn)),
+              child: KqSvg('assets/figma/crown.svg', width: 18, height: 18, colorFilter: ColorFilter.mode(AppColors.roast, BlendMode.srcIn)),
             ),
           ),
           Expanded(
@@ -91,7 +91,7 @@ class _TitleRow extends ConsumerWidget {
     final open = PhWeek.isVotingOpen(DateTime.now());
     return Row(
       children: [
-        const Expanded(
+        Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -113,7 +113,7 @@ class _TitleRow extends ConsumerWidget {
                 borderRadius: const BorderRadius.all(Radii.pill),
                 border: Border.all(color: AppColors.terracottaBorder),
               ),
-              child: Text(text, style: const TextStyle(fontFamily: AppTypography.mono, fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.terracottaInk)),
+              child: Text(text, style: TextStyle(fontFamily: AppTypography.mono, fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.terracottaInk)),
             );
           },
         ),
@@ -200,7 +200,7 @@ class _Rankings extends ConsumerWidget {
           children: [
             _Podium(top: rows.take(3).toList(), cafes: cafes),
             const SizedBox(height: Space.sm),
-            const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               Icon(Icons.sync_rounded, size: 14, color: AppColors.inkMuted),
               SizedBox(width: 4),
               Text('Rankings update live · Voting closes Sun 11:59 PM PHT', style: TextStyle(fontSize: 11, color: AppColors.inkMuted)),
@@ -212,7 +212,7 @@ class _Rankings extends ConsumerWidget {
                 clipBehavior: Clip.antiAlias,
                 child: Column(children: [
                   for (var i = 0; i < rest.length; i++) ...[
-                    if (i > 0) const Divider(height: 1, color: AppColors.foam),
+                    if (i > 0) Divider(height: 1, color: AppColors.foam),
                     _RankRow(rank: i + 4, entry: rest[i], cafe: cafes[rest[i].cafeId], trend: trendFor(rest[i].cafeId, i + 4, lastWeek)),
                   ],
                 ]),
@@ -264,7 +264,7 @@ class _PodiumColumn extends StatelessWidget {
       width: double.infinity,
       height: first ? 104 : 76,
       decoration: BoxDecoration(
-        color: first ? AppColors.roast : AppColors.surface,
+        color: first ? AppColors.hero : AppColors.surface,
         borderRadius: Radii.card,
         border: Border.all(color: first ? AppColors.caramel : AppColors.latte, width: first ? 2 : 1),
       ),
@@ -279,7 +279,7 @@ class _PodiumColumn extends StatelessWidget {
     if (e == null) {
       return Column(children: [
         const SizedBox(height: Space.lg),
-        const Text('—', style: TextStyle(fontSize: 13, color: AppColors.inkFaint)),
+        Text('—', style: TextStyle(fontSize: 13, color: AppColors.inkFaint)),
         const SizedBox(height: Space.xs),
         Opacity(opacity: 0.5, child: block),
       ]);
@@ -313,8 +313,8 @@ class _PodiumColumn extends StatelessWidget {
                     ),
                     child: Center(
                       child: first
-                          ? SvgPicture.asset('assets/figma/crown.svg', width: 12, height: 12, colorFilter: const ColorFilter.mode(AppColors.roast, BlendMode.srcIn))
-                          : Text('$rank', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.ink)),
+                          ? KqSvg('assets/figma/crown.svg', width: 12, height: 12, colorFilter: ColorFilter.mode(AppColors.hero, BlendMode.srcIn))
+                          : Text('$rank', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.ink)),
                     ),
                   ),
                 ),
@@ -322,8 +322,8 @@ class _PodiumColumn extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(cafe?.name ?? e.cafeName,
-                maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, height: 1.25, fontWeight: FontWeight.w600, color: AppColors.ink)),
-            Text('${e.points} pts', style: const TextStyle(fontFamily: AppTypography.mono, fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.inkMuted)),
+                maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, height: 1.25, fontWeight: FontWeight.w600, color: AppColors.ink)),
+            Text('${e.points} pts', style: TextStyle(fontFamily: AppTypography.mono, fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.inkMuted)),
             const SizedBox(height: Space.xs),
             block,
           ],
@@ -365,17 +365,17 @@ class _RankRow extends StatelessWidget {
               const SizedBox(width: Space.sm),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(cafe?.name ?? entry.cafeName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.ink)),
+                  Text(cafe?.name ?? entry.cafeName, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.ink)),
                   Row(children: [
                     if (area != null) ...[
-                      Flexible(child: Text(area, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.inkMuted))),
-                      const Text(' · ', style: TextStyle(fontSize: 12, color: AppColors.inkMuted)),
+                      Flexible(child: Text(area, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.inkMuted))),
+                      Text(' · ', style: TextStyle(fontSize: 12, color: AppColors.inkMuted)),
                     ],
                     Icon(trendIcon, size: 13, color: trendColor),
                   ]),
                 ]),
               ),
-              Text('${entry.points} pts', style: const TextStyle(fontFamily: AppTypography.mono, fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.ink)),
+              Text('${entry.points} pts', style: TextStyle(fontFamily: AppTypography.mono, fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.ink)),
             ],
           ),
         ),
@@ -394,7 +394,7 @@ class _RankBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, fg) = switch (tone) {
-      _BadgeTone.gold => (AppColors.caramel, AppColors.ink),
+      _BadgeTone.gold => (AppColors.caramel, AppColors.inkFixed),
       _BadgeTone.dark => (AppColors.roast, Colors.white),
       _BadgeTone.light => (AppColors.parchment, AppColors.inkMuted),
     };
@@ -463,7 +463,7 @@ class _BallotCardState extends ConsumerState<_BallotCard> {
         context,
         title: firstTime ? 'Vote cast!' : 'Ballot updated',
         message: 'Your ranking counts toward this week’s Café of the Week. You can edit it until Sunday 11:59 PM.',
-        hero: const Icon(Icons.how_to_vote_rounded, size: 56, color: AppColors.terracotta),
+        hero: Icon(Icons.how_to_vote_rounded, size: 56, color: AppColors.terracotta),
         buttonLabel: 'Done',
       );
       if (mounted) await askForPushIfUseful(context, ref);
@@ -486,16 +486,16 @@ class _BallotCardState extends ConsumerState<_BallotCard> {
           decoration: BoxDecoration(color: AppColors.surface, borderRadius: Radii.card, border: Border.all(color: AppColors.latte)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
-              const Expanded(child: Text('Your Weekly Ballot', style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w600, color: AppColors.ink))),
+              Expanded(child: Text('Your Weekly Ballot', style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w600, color: AppColors.ink))),
               if (count != null)
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(color: AppColors.parchment, borderRadius: const BorderRadius.all(Radii.pill), border: Border.all(color: AppColors.latte)),
-                  child: Text(count, style: const TextStyle(fontFamily: AppTypography.mono, fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.ink)),
+                  child: Text(count, style: TextStyle(fontFamily: AppTypography.mono, fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.ink)),
                 ),
             ]),
             const SizedBox(height: 4),
-            const Text('Rank cafes you checked into this week (1st = 5 pts, 5th = 1 pt). Editable until Sunday midnight.',
+            Text('Rank cafes you checked into this week (1st = 5 pts, 5th = 1 pt). Editable until Sunday midnight.',
                 style: TextStyle(fontSize: 12, height: 17 / 12, color: AppColors.inkMuted)),
             const SizedBox(height: Space.md),
             ...children,
@@ -512,7 +512,7 @@ class _BallotCardState extends ConsumerState<_BallotCard> {
       return shell(const [InlineNotice(message: 'Voting for this week has closed. Results are revealed Monday 8 AM; a new round opens right after.')]);
     }
     if (eligible.isEmpty) {
-      return shell(const [
+      return shell([
         Row(children: [
           Icon(Icons.storefront_outlined, color: AppColors.inkMuted),
           SizedBox(width: Space.sm),
@@ -532,7 +532,7 @@ class _BallotCardState extends ConsumerState<_BallotCard> {
     final rows = <Widget>[];
     for (var i = 0; i < order.length; i++) {
       if (i == _max) {
-        rows.add(const Padding(
+        rows.add(Padding(
           padding: EdgeInsets.fromLTRB(4, Space.xs, 4, Space.xs),
           child: Text('Also visited · move up to rank', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.inkMuted)),
         ));
@@ -554,18 +554,18 @@ class _BallotCardState extends ConsumerState<_BallotCard> {
             if (isRanked)
               _RankBadge(rank: i + 1, tone: i == 0 ? _BadgeTone.gold : (i < 3 ? _BadgeTone.dark : _BadgeTone.light))
             else
-              const SizedBox(width: 28, child: Icon(Icons.remove_rounded, size: 16, color: AppColors.inkFaint)),
+              SizedBox(width: 28, child: Icon(Icons.remove_rounded, size: 16, color: AppColors.inkFaint)),
             const SizedBox(width: Space.sm),
             CafeCover(url: cafe?.coverUrl, width: 40, height: 40, radius: BorderRadius.circular(20), iconSize: 16),
             const SizedBox(width: Space.sm),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(nameOf(id), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.ink)),
+                Text(nameOf(id), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.ink)),
                 Text(
                   [?area, isRanked ? '${_max - i} point${_max - i == 1 ? '' : 's'}' : 'Not ranked'].join(' · '),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, color: AppColors.inkMuted),
+                  style: TextStyle(fontSize: 12, color: AppColors.inkMuted),
                 ),
               ]),
             ),

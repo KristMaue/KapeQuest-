@@ -72,8 +72,8 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
         const AuthErrorNotice(),
         Container(
           height: 120,
-          decoration: const BoxDecoration(color: AppColors.foam, borderRadius: Radii.card),
-          child: const Center(child: Icon(Icons.mark_email_unread_outlined, size: 48, color: AppColors.roast)),
+          decoration: BoxDecoration(color: AppColors.foam, borderRadius: Radii.card),
+          child: Center(child: Icon(Icons.mark_email_unread_outlined, size: 48, color: AppColors.roast)),
         ),
         const SizedBox(height: Space.lg),
         if (_notice != null) ...[

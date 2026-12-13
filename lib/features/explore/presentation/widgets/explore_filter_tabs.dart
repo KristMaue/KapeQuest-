@@ -37,7 +37,7 @@ class ExploreFilterTabs extends ConsumerWidget {
     final none = selected.isEmpty && !favOnly;
 
     return DecoratedBox(
-      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.latte))),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.latte))),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../shared/widgets/kq_svg.dart';
 import '../../../../core/routing/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -13,6 +13,12 @@ import '../../../../shared/widgets/cafe_widgets.dart';
 import 'cafe_card.dart';
 
 /// Figma "Weekly #1 · Cafe of the Week" hero card: the announced winner.
+// The hero card is a dark brand panel in both modes, so its gold accents keep
+// their light-mode values instead of following the dark palette.
+const _goldLight = Color(0xFFF3DC8A);
+const _goldSoft = Color(0xFFFAF0CA);
+const _goldInk = Color(0xFF4A3B12);
+
 class WinnerBanner extends StatelessWidget {
   const WinnerBanner({super.key, required this.result, this.cafe});
   final WeeklyResult result;
@@ -73,9 +79,9 @@ class HeroCafeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.roast,
+        color: AppColors.hero,
         borderRadius: Radii.card,
-        border: Border.all(color: AppColors.goldLight, width: 2),
+        border: Border.all(color: _goldLight, width: 2),
         boxShadow: const [
           BoxShadow(color: Color(0x1A000000), blurRadius: 6, spreadRadius: -1, offset: Offset(0, 4)),
           BoxShadow(color: Color(0x1A000000), blurRadius: 4, spreadRadius: -2, offset: Offset(0, 2)),
@@ -85,7 +91,7 @@ class HeroCafeCard extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
         child: Material(
-          color: AppColors.roast,
+          color: AppColors.hero,
           child: InkWell(
             onTap: onTap,
             child: Column(
@@ -142,10 +148,10 @@ class HeroCafeCard extends StatelessWidget {
                         constraints: const BoxConstraints(minHeight: 44),
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         alignment: Alignment.center,
-                        decoration: const BoxDecoration(color: AppColors.goldSoft, borderRadius: BorderRadius.all(Radii.pill)),
+                        decoration: BoxDecoration(color: _goldSoft, borderRadius: BorderRadius.all(Radii.pill)),
                         child: Text(
                           actionLabel,
-                          style: const TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: AppColors.goldInk),
+                          style: TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: _goldInk),
                         ),
                       ),
                     ],
@@ -169,16 +175,16 @@ class _GoldBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 5),
       decoration: BoxDecoration(
-        color: AppColors.goldSoft,
+        color: _goldSoft,
         borderRadius: const BorderRadius.all(Radii.pill),
         border: Border.all(color: AppColors.goldBorder),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SvgPicture.asset('assets/figma/crown.svg', width: 15, height: 15),
+          KqSvg('assets/figma/crown.svg', width: 15, height: 15),
           const SizedBox(width: 4),
-          Text(label, style: const TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: AppColors.goldInk)),
+          Text(label, style: TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: _goldInk)),
         ],
       ),
     );
@@ -194,9 +200,9 @@ class _CornerLabel extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
       decoration: BoxDecoration(
-        color: AppColors.roast.withValues(alpha: 0.9),
+        color: AppColors.hero.withValues(alpha: 0.9),
         borderRadius: const BorderRadius.all(Radii.pill),
-        border: Border.all(color: AppColors.goldLight),
+        border: Border.all(color: _goldLight),
       ),
       child: Text(label, style: const TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: Colors.white)),
     );

@@ -21,7 +21,7 @@ class StorageImage extends ConsumerWidget {
     final url = ref.watch(photoUrlProvider(path));
     return url.when(
       loading: () => const Skeleton(height: double.infinity, width: double.infinity, radius: Radius.zero),
-      error: (_, _) => const ColoredBox(
+      error: (_, _) => ColoredBox(
         color: AppColors.foam,
         child: Center(child: Icon(Icons.lock_outline_rounded, color: AppColors.inkFaint)),
       ),
@@ -30,7 +30,7 @@ class StorageImage extends ConsumerWidget {
         fit: fit,
         memCacheWidth: memCacheWidth,
         placeholder: (_, _) => const Skeleton(height: double.infinity, width: double.infinity, radius: Radius.zero),
-        errorWidget: (_, _, _) => const ColoredBox(color: AppColors.foam, child: Icon(Icons.broken_image_outlined)),
+        errorWidget: (_, _, _) => ColoredBox(color: AppColors.foam, child: Icon(Icons.broken_image_outlined)),
       ),
     );
   }

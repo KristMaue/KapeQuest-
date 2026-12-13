@@ -55,7 +55,7 @@ abstract final class FirebaseBootstrap {
         debugPrint('App Check activation failed: $e');
       }
 
-      // Offline cache for cafés, passport and leaderboard reads.
+      // Offline cache for cafés, stash and leaderboard reads.
       FirebaseFirestore.instance.settings = const Settings(persistenceEnabled: true, cacheSizeBytes: 50 * 1024 * 1024);
       return const BootstrapResult(BackendStatus.production);
     } catch (e, st) {

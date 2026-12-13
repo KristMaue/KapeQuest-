@@ -35,7 +35,7 @@ void main() {
 
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    expect(find.text('Sip & Collect'), findsOneWidget);
+    expect(find.text('Sip & Stash'), findsOneWidget);
     expect(find.text('Next'), findsNothing);
     expect(seen(), isFalse);
 
@@ -53,7 +53,7 @@ void main() {
 
   testWidgets('tapping a step dot jumps to that page', (tester) async {
     await pumpOnboarding(tester);
-    await tester.tap(find.bySemanticsLabel('Step 3: Sip & Collect'));
+    await tester.tap(find.bySemanticsLabel('Step 3: Sip & Stash'));
     await tester.pumpAndSettle();
     expect(find.text('Get Started'), findsOneWidget);
   });

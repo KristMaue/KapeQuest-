@@ -18,11 +18,11 @@ class CafeCover extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final placeholder = DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFFEADBC8), Color(0xFFD9C2A7)],
+          colors: AppColors.coverPlaceholder,
         ),
       ),
       child: Center(child: Icon(Icons.local_cafe_rounded, color: AppColors.roast.withValues(alpha: 0.55), size: iconSize)),
@@ -49,10 +49,12 @@ class CafeCover extends StatelessWidget {
 
 /// Small pill label.
 class Pill extends StatelessWidget {
-  const Pill({super.key, required this.label, this.icon, this.color = AppColors.roast, this.filled = false, this.dense = false});
+  // ignore: prefer_initializing_formals
+  const Pill({super.key, required this.label, this.icon, Color? color, this.filled = false, this.dense = false}) : _color = color;
   final String label;
   final IconData? icon;
-  final Color color;
+  final Color? _color;
+  Color get color => _color ?? AppColors.roast;
   final bool filled;
   final bool dense;
 
@@ -93,7 +95,7 @@ class SampleTag extends StatelessWidget {
   const SampleTag({super.key});
 
   @override
-  Widget build(BuildContext context) => const Tooltip(
+  Widget build(BuildContext context) => Tooltip(
         message: 'Fictional sample data for development. Not a real café.',
         child: Pill(label: 'SAMPLE', color: AppColors.warning, dense: true),
       );
@@ -127,24 +129,15 @@ class OpenStatusLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = cafe.statusAt(DateTime.now());
     final color = s.isOpen ? AppColors.success : AppColors.error;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(width: 7, height: 7, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-        const SizedBox(width: 5),
-        Flexible(
-          child: Text(
-            s.label,
-            overflow: TextOverflow.ellipsis,
-            style: (style ?? Theme.of(context).textTheme.bodySmall)?.copyWith(color: color, fontWeight: FontWeight.w600),
-          ),
-        ),
-      ],
+    return Text(
+      s.label,
+      overflow: TextOverflow.ellipsis,
+      style: (style ?? Theme.of(context).textTheme.bodySmall)?.copyWith(color: color, fontWeight: FontWeight.w600),
     );
   }
 }
 
-/// Circular passport stamp. Gold for a completed quest, roast ink for a
+/// Circular café stamp. Gold for a completed quest, roast ink for a
 /// visit, dashed outline when not yet collected.
 class StampSeal extends StatelessWidget {
   const StampSeal({super.key, required this.state, this.size = 44, this.label});
@@ -166,7 +159,7 @@ class StampSeal extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           gradient: gold
-              ? const RadialGradient(colors: [Color(0xFFF1D58A), AppColors.gold, AppColors.goldDeep], stops: [0, 0.6, 1])
+              ? RadialGradient(colors: [Color(0xFFF1D58A), AppColors.gold, AppColors.goldDeep], stops: [0, 0.6, 1])
               : null,
           color: gold ? null : (visit ? AppColors.roast.withValues(alpha: 0.08) : Colors.transparent),
           border: Border.all(color: color, width: state == null ? 1.2 : 2),

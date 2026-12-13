@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../../shared/widgets/kq_svg.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/labeled_field.dart';
 
@@ -55,8 +55,8 @@ class _PasswordFieldState extends State<PasswordField> {
                 // Figma ships only the "eye-off" glyph; the open-eye state uses
                 // the matching Material icon in the same colour and size.
                 icon: _obscure
-                    ? SvgPicture.asset('assets/figma/eye_toggle.svg', width: 18, height: 18)
-                    : const Icon(Icons.visibility_outlined, size: 18, color: AppColors.inkMuted),
+                    ? KqSvg('assets/figma/eye_toggle.svg', width: 18, height: 18)
+                    : Icon(Icons.visibility_outlined, size: 18, color: AppColors.inkMuted),
                 onPressed: () => setState(() => _obscure = !_obscure),
               ),
             ),

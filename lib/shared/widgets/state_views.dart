@@ -55,7 +55,7 @@ class EmptyView extends StatelessWidget {
             Container(
               width: 64,
               height: 64,
-              decoration: const BoxDecoration(color: AppColors.foam, shape: BoxShape.circle),
+              decoration: BoxDecoration(color: AppColors.foam, shape: BoxShape.circle),
               child: Icon(icon, color: AppColors.roast, size: 28),
             ),
             const SizedBox(height: Space.md),

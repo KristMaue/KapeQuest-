@@ -9,7 +9,7 @@ class SplashView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return Scaffold(
       backgroundColor: AppColors.espresso,
       body: Center(child: Wordmark(size: 40, color: AppColors.latte)),
     );

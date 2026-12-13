@@ -81,7 +81,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           child: InkWell(
             onTap: () => context.push(Routes.forgotPassword),
             borderRadius: BorderRadius.circular(4),
-            child: const Padding(
+            child: Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
               child: Text('Forgot Password?', style: authLinkText),
             ),

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../shared/widgets/kq_svg.dart';
 import '../../../../core/routing/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -53,7 +53,7 @@ class CafeCard extends ConsumerWidget {
       label: '${cafe.name}${cafe.verified ? ', verified' : ''}${distance == null ? '' : ', $distance away'}',
       child: Material(
         color: AppColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: Radii.card, side: const BorderSide(color: AppColors.latte)),
+        shape: RoundedRectangleBorder(borderRadius: Radii.card, side: BorderSide(color: AppColors.latte)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () {
@@ -86,10 +86,10 @@ class CafeCard extends ConsumerWidget {
                             cafeMetaLine(cafe),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 12, height: 18 / 12, letterSpacing: 0.1, color: AppColors.inkMuted),
+                            style: TextStyle(fontSize: 12, height: 18 / 12, letterSpacing: 0.1, color: AppColors.inkMuted),
                           ),
                         ),
-                        SvgPicture.asset('assets/figma/chevron_right.svg', width: 18, height: 18),
+                        KqSvg('assets/figma/chevron_right.svg', width: 18, height: 18),
                       ],
                     ),
                     const SizedBox(height: 4),
@@ -104,7 +104,7 @@ class CafeCard extends ConsumerWidget {
                                   cafe.name,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w600, color: AppColors.ink),
+                                  style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w600, color: AppColors.ink),
                                 ),
                               ),
                               if (cafe.verified) ...[const SizedBox(width: 4), const VerifiedMark(size: 15)],
@@ -127,7 +127,7 @@ class CafeCard extends ConsumerWidget {
     );
   }
 
-  static const _standingStyle = TextStyle(
+  static final _standingStyle = TextStyle(
     fontSize: 12,
     height: 16 / 12,
     letterSpacing: 0.1,
@@ -166,26 +166,15 @@ class OpenDistanceChip extends StatelessWidget {
         border: Border.all(color: open ? AppColors.sageBorder : AppColors.terracottaBorder),
         boxShadow: const [BoxShadow(color: Color(0x0D000000), blurRadius: 2, offset: Offset(0, 1))],
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 6,
-            height: 6,
-            decoration: BoxDecoration(color: open ? AppColors.sage : AppColors.terracotta, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              height: 16 / 12,
-              letterSpacing: 0.1,
-              fontWeight: FontWeight.w500,
-              color: open ? AppColors.sageInk : AppColors.terracottaInk,
-            ),
-          ),
-        ],
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 12,
+          height: 16 / 12,
+          letterSpacing: 0.1,
+          fontWeight: FontWeight.w500,
+          color: open ? AppColors.sageInk : AppColors.terracottaInk,
+        ),
       ),
     );
   }
@@ -211,7 +200,7 @@ class FavoriteButton extends ConsumerWidget {
         excludeSemantics: true,
         child: Material(
           color: isFav ? AppColors.terracottaSoft : Colors.white.withValues(alpha: 0.9),
-          shape: CircleBorder(side: isFav ? const BorderSide(color: AppColors.terracottaBorder) : BorderSide.none),
+          shape: CircleBorder(side: isFav ? BorderSide(color: AppColors.terracottaBorder) : BorderSide.none),
           elevation: 0,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -231,7 +220,7 @@ class FavoriteButton extends ConsumerWidget {
                 child: AnimatedSwitcher(
                   duration: Motion.fast,
                   transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
-                  child: SvgPicture.asset(
+                  child: KqSvg(
                     isFav ? 'assets/figma/heart_filled.svg' : 'assets/figma/heart_outline.svg',
                     key: ValueKey(isFav),
                     width: 19,

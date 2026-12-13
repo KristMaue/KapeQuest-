@@ -35,7 +35,7 @@ class VibeIllustration extends StatelessWidget {
           Container(
             width: size * 0.42,
             height: size * 0.42,
-            decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.cream, boxShadow: Shadows.lifted),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.cream, boxShadow: Shadows.lifted),
             child: Icon(Icons.coffee_rounded, size: size * 0.2, color: AppColors.roast),
           ),
           for (final (icon, label, align) in _chips)
@@ -43,7 +43,7 @@ class VibeIllustration extends StatelessWidget {
               alignment: align,
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: Space.xs),
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: AppColors.cream,
                   borderRadius: BorderRadius.all(Radii.pill),
                   boxShadow: Shadows.soft,

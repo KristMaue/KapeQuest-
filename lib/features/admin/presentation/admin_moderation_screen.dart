@@ -86,7 +86,7 @@ class _ModerationCardState extends ConsumerState<_ModerationCard> {
       context,
       title: hide ? 'Hide this photo?' : 'Restore this photo?',
       message: hide
-          ? 'It will be removed from the public gallery. The owner keeps it in their passport.'
+          ? 'It will be removed from the public gallery. The owner keeps it in their stash.'
           : 'It will be visible in the gallery again if the owner made it public. Existing reports stay on record.',
       confirmLabel: hide ? 'Hide' : 'Restore',
       destructive: hide,

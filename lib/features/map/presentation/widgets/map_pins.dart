@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../../shared/widgets/kq_svg.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/models/passport.dart';
 
 /// Pin style per stamp state (Figma "Cafe Marker" pills).
 ({Color bg, Color fg, String icon}) pinStyle(StampState? s) => switch (s) {
-      StampState.gold => (bg: AppColors.caramel, fg: AppColors.ink, icon: 'assets/figma/pin_gold.svg'),
+      StampState.gold => (bg: AppColors.caramel, fg: AppColors.inkFixed, icon: 'assets/figma/pin_gold.svg'),
       StampState.visit => (bg: AppColors.roast, fg: Colors.white, icon: 'assets/figma/pin_visited.svg'),
       null => (bg: AppColors.charcoal, fg: AppColors.onCharcoal, icon: 'assets/figma/pin_new.svg'),
     };
@@ -67,7 +67,7 @@ class MapPin extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    SvgPicture.asset(style.icon, width: 16, height: 16),
+                    KqSvg(style.icon, width: 16, height: 16),
                     const SizedBox(width: 4),
                     Text(
                       label,

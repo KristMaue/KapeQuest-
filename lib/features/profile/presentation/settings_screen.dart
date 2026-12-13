@@ -7,6 +7,7 @@ import '../../../core/routing/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/theme/theme_mode_controller.dart';
 import '../../../core/utils/errors.dart';
 import '../../../core/utils/validators.dart';
 import '../../../shared/models/app_user.dart';
@@ -39,6 +40,10 @@ class SettingsScreen extends ConsumerWidget {
                 const SectionHeader('Profile'),
                 const SizedBox(height: Space.xs),
                 Padding(padding: Space.page, child: _ProfileCard(user: user)),
+                const SizedBox(height: Space.xl),
+                const SectionHeader('Appearance'),
+                const SizedBox(height: Space.xs),
+                const Padding(padding: Space.page, child: _AppearanceCard()),
                 const SizedBox(height: Space.xl),
                 const SectionHeader('Privacy'),
                 const SizedBox(height: Space.xs),
@@ -104,7 +109,7 @@ class _ProfileCardState extends ConsumerState<_ProfileCard> {
       builder: (c) => DialogTextControllers(
         initialTexts: [widget.user.displayName],
         builder: (c, ctrl) => AlertDialog(
-          title: const Text('Display name', style: AppTypography.title),
+          title: Text('Display name', style: AppTypography.title),
           content: Form(
             key: formKey,
             child: TextFormField(controller: ctrl[0], autofocus: true, maxLength: 30, validator: Validators.displayName),
@@ -134,8 +139,8 @@ class _ProfileCardState extends ConsumerState<_ProfileCard> {
           ListTile(leading: const Icon(Icons.photo_library_outlined), title: const Text('Choose from library'), onTap: () => Navigator.pop(c, ImageSource.gallery)),
           if (widget.user.avatarUrl != null)
             ListTile(
-              leading: const Icon(Icons.delete_outline_rounded, color: AppColors.error),
-              title: const Text('Remove photo', style: TextStyle(color: AppColors.error)),
+              leading: Icon(Icons.delete_outline_rounded, color: AppColors.error),
+              title: Text('Remove photo', style: TextStyle(color: AppColors.error)),
               onTap: () => Navigator.pop(c, null),
             ),
         ]),
@@ -216,7 +221,7 @@ class _NotificationsCardState extends ConsumerState<_NotificationsCard> {
           )
         else if (_systemOn == false)
           ListTile(
-            leading: const Icon(Icons.notifications_off_outlined, color: AppColors.error),
+            leading: Icon(Icons.notifications_off_outlined, color: AppColors.error),
             title: const Text('Push notifications are off'),
             subtitle: const Text('Turn them on to get the categories below on your phone.'),
             trailing: TextButton(
@@ -288,7 +293,7 @@ class _AccountCard extends ConsumerWidget {
       builder: (d) => DialogTextControllers(
         initialTexts: const [''],
         builder: (d, ctrl) => AlertDialog(
-          title: const Text('Confirm your password', style: AppTypography.title),
+          title: Text('Confirm your password', style: AppTypography.title),
           content: TextField(controller: ctrl[0], obscureText: true, autofocus: true, decoration: const InputDecoration(labelText: 'Password')),
           actions: [
             TextButton(onPressed: () => Navigator.pop(d), child: const Text('Cancel')),
@@ -339,11 +344,43 @@ class _AccountCard extends ConsumerWidget {
           },
         ),
         ListTile(
-          leading: const Icon(Icons.delete_forever_outlined, color: AppColors.error),
-          title: const Text('Delete account', style: TextStyle(color: AppColors.error)),
+          leading: Icon(Icons.delete_forever_outlined, color: AppColors.error),
+          title: Text('Delete account', style: TextStyle(color: AppColors.error)),
           subtitle: const Text('Erase your account and personal data'),
           onTap: () => _delete(context, ref),
         ),
+      ]),
+    );
+  }
+}
+
+/// Light, dark, or follow the phone. Applies straight away and is saved on
+/// this device.
+class _AppearanceCard extends ConsumerWidget {
+  const _AppearanceCard();
+
+  static const _options = [
+    (ThemeMode.system, Icons.brightness_auto_outlined, 'System', 'Match your phone’s setting'),
+    (ThemeMode.light, Icons.light_mode_outlined, 'Light', null),
+    (ThemeMode.dark, Icons.dark_mode_outlined, 'Dark', null),
+  ];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mode = ref.watch(themeModeProvider);
+    return KqCard(
+      padding: EdgeInsets.zero,
+      child: Column(children: [
+        for (final (value, icon, label, subtitle) in _options)
+          ListTile(
+            leading: Icon(icon, color: value == mode ? AppColors.roast : null),
+            title: Text(label),
+            subtitle: subtitle == null ? null : Text(subtitle),
+            selected: value == mode,
+            selectedColor: AppColors.ink,
+            trailing: value == mode ? Icon(Icons.check_rounded, color: AppColors.roast) : null,
+            onTap: () => ref.read(themeModeProvider.notifier).set(value),
+          ),
       ]),
     );
   }

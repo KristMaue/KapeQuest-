@@ -6,5 +6,5 @@ export { onUserCreate, ensureProfile, deleteAccount, setAdmin } from "./account"
 export { checkIn } from "./checkin";
 export { startQuest, submitQuest, rotateQuests } from "./quests";
 export { castBallot, closeWeeklyCycle, announceCafeOfWeek, voteReminder } from "./votes";
-export { setPhotoVisibility, deletePhoto, reportPhoto, moderatePhoto } from "./gallery";
+export { setPhotoVisibility, deletePhoto, reportPhoto, moderatePhoto, onPhotoWrite } from "./gallery";
 export { onCafeWrite, importCafes, exportReport, adminRunJob } from "./adminTools";

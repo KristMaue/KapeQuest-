@@ -117,7 +117,7 @@ class _CafeDetailsScreenState extends ConsumerState<CafeDetailsScreen> {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        Hero(tag: 'cafe-cover-${cafe.id}', child: CafeCover(url: cafe.coverUrl, iconSize: 64)),
+                        Hero(tag: 'cafe-cover-${cafe.id}', child: CafeCover(url: cafe.coverUrl, storagePath: cafe.coverPhotoPath, iconSize: 64)),
                         Positioned(
                           left: 12,
                           right: 12,

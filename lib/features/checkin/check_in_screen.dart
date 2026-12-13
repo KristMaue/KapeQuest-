@@ -257,7 +257,7 @@ class _CafeSummary extends StatelessWidget {
       decoration: BoxDecoration(color: AppColors.surface, borderRadius: Radii.card, border: Border.all(color: AppColors.latte)),
       child: Row(
         children: [
-          CafeCover(url: cafe.coverUrl, width: 56, height: 56, radius: const BorderRadius.all(Radius.circular(12)), iconSize: 22),
+          CafeCover(url: cafe.coverUrl, storagePath: cafe.coverPhotoPath, width: 56, height: 56, radius: const BorderRadius.all(Radius.circular(12)), iconSize: 22),
           const SizedBox(width: Space.sm),
           Expanded(
             child: Column(

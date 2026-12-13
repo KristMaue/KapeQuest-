@@ -1,22 +1,30 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../features/gallery/gallery_service.dart';
 import '../../core/theme/app_spacing.dart';
 import '../models/cafe.dart';
 import '../models/passport.dart';
 
 /// Café photo, or a warm placeholder when the café has no photo yet.
-class CafeCover extends StatelessWidget {
-  const CafeCover({super.key, required this.url, this.height, this.width, this.radius = BorderRadius.zero, this.iconSize = 36});
+///
+/// [url] is an admin-uploaded cover. Without one, [storagePath] (a public
+/// quest photo, see Cafe.coverPhotoPath) is shown instead.
+class CafeCover extends ConsumerWidget {
+  const CafeCover({super.key, required this.url, this.storagePath, this.height, this.width, this.radius = BorderRadius.zero, this.iconSize = 36});
   final String? url;
+  final String? storagePath;
   final double? height;
   final double? width;
   final BorderRadius radius;
   final double iconSize;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final path = storagePath;
+    final url = this.url ?? (path == null ? null : ref.watch(photoUrlProvider(path)).value);
     final placeholder = DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -35,7 +43,7 @@ class CafeCover extends StatelessWidget {
         child: url == null
             ? placeholder
             : CachedNetworkImage(
-                imageUrl: url!,
+                imageUrl: url,
                 fit: BoxFit.cover,
                 memCacheWidth: 900,
                 fadeInDuration: Motion.base,

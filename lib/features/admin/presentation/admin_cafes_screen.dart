@@ -79,7 +79,7 @@ class _AdminCafesScreenState extends ConsumerState<AdminCafesScreen> {
                   final c = list[i];
                   return ListTile(
                     onTap: () => context.push(Routes.adminCafe(c.id)),
-                    leading: CafeCover(url: c.coverUrl, width: 48, height: 48, radius: const BorderRadius.all(Radii.sm), iconSize: 20),
+                    leading: CafeCover(url: c.coverUrl, storagePath: c.coverPhotoPath, width: 48, height: 48, radius: const BorderRadius.all(Radii.sm), iconSize: 20),
                     title: Row(children: [
                       Flexible(child: Text(c.name, overflow: TextOverflow.ellipsis)),
                       if (c.isSample) const Padding(padding: EdgeInsets.only(left: 6), child: SampleTag()),

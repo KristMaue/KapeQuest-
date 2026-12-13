@@ -100,6 +100,7 @@ class Cafe {
     this.isActive = true,
     this.isSample = false,
     this.source,
+    this.communityCoverPath,
   });
 
   static const dayKeys = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -135,7 +136,15 @@ class Cafe {
   /// Whether any opening hours are known. Most imported cafés have none.
   bool get hasHours => is24h || hours.isNotEmpty;
 
+  /// Storage path of the newest public quest photo taken here, kept up to
+  /// date by the onPhotoWrite function. Used as the cover when an admin
+  /// hasn't uploaded one.
+  final String? communityCoverPath;
+
   String? get coverUrl => photos.isEmpty ? null : photos.first;
+
+  /// The community photo to show as the cover, only when there's no admin cover.
+  String? get coverPhotoPath => photos.isEmpty ? communityCoverPath : null;
   bool get hasLocation => lat != null && lng != null;
 
   double? distanceFrom(double? userLat, double? userLng) {
@@ -243,6 +252,7 @@ class Cafe {
       isActive: d['isActive'] != false,
       isSample: d['isSample'] == true,
       source: d['source'] as String?,
+      communityCoverPath: (d['communityCover'] as Map?)?['storagePath'] as String?,
     );
   }
 
@@ -281,6 +291,7 @@ class Cafe {
         isActive: isActive ?? this.isActive,
         isSample: isSample ?? this.isSample,
         source: source,
+        communityCoverPath: communityCoverPath,
       );
 
   /// Fields an admin edits. The onCafeWrite function also recomputes geohash,

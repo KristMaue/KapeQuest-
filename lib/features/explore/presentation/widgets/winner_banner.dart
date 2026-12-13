@@ -40,6 +40,7 @@ class WinnerBanner extends StatelessWidget {
       excludeSemantics: true,
       child: HeroCafeCard(
         photo: photo,
+        photoPath: cafe?.coverUrl == null ? cafe?.coverPhotoPath : null,
         badge: 'Weekly #1 · Cafe of the Week',
         cornerLabel: '${result.winnerPoints} pts',
         title: name,
@@ -61,12 +62,16 @@ class HeroCafeCard extends StatelessWidget {
     required this.actionLabel,
     required this.onTap,
     this.photo,
+    this.photoPath,
     this.badge,
     this.cornerLabel,
     this.showPhoto = true,
   });
 
   final String? photo;
+
+  /// Community cover (storage path), used when [photo] is null.
+  final String? photoPath;
   final String? badge;
   final String? cornerLabel;
   final String title;
@@ -103,7 +108,7 @@ class HeroCafeCard extends StatelessWidget {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        CafeCover(url: photo, iconSize: 64),
+                        CafeCover(url: photo, storagePath: photoPath, iconSize: 64),
                         const DecoratedBox(
                           decoration: BoxDecoration(
                             gradient: LinearGradient(

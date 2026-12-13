@@ -298,7 +298,7 @@ class _PodiumColumn extends StatelessWidget {
               children: [
                 Container(
                   decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: first ? AppColors.caramel : AppColors.latte, width: first ? 3 : 2)),
-                  child: CafeCover(url: cafe?.coverUrl ?? e.cafePhoto, width: photo, height: photo, radius: BorderRadius.circular(photo / 2), iconSize: 20),
+                  child: CafeCover(url: cafe?.coverUrl ?? e.cafePhoto, storagePath: cafe?.coverPhotoPath, width: photo, height: photo, radius: BorderRadius.circular(photo / 2), iconSize: 20),
                 ),
                 Positioned(
                   right: -4,
@@ -361,7 +361,7 @@ class _RankRow extends StatelessWidget {
             children: [
               _RankBadge(rank: rank, tone: _BadgeTone.light),
               const SizedBox(width: Space.sm),
-              CafeCover(url: cafe?.coverUrl ?? entry.cafePhoto, width: 40, height: 40, radius: BorderRadius.circular(20), iconSize: 16),
+              CafeCover(url: cafe?.coverUrl ?? entry.cafePhoto, storagePath: cafe?.coverPhotoPath, width: 40, height: 40, radius: BorderRadius.circular(20), iconSize: 16),
               const SizedBox(width: Space.sm),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -556,7 +556,7 @@ class _BallotCardState extends ConsumerState<_BallotCard> {
             else
               SizedBox(width: 28, child: Icon(Icons.remove_rounded, size: 16, color: AppColors.inkFaint)),
             const SizedBox(width: Space.sm),
-            CafeCover(url: cafe?.coverUrl, width: 40, height: 40, radius: BorderRadius.circular(20), iconSize: 16),
+            CafeCover(url: cafe?.coverUrl, storagePath: cafe?.coverPhotoPath, width: 40, height: 40, radius: BorderRadius.circular(20), iconSize: 16),
             const SizedBox(width: Space.sm),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

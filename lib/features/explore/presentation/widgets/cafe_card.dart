@@ -67,7 +67,7 @@ class CafeCard extends ConsumerWidget {
                 children: [
                   Hero(
                     tag: 'cafe-cover-${cafe.id}',
-                    child: CafeCover(url: cafe.coverUrl, height: 176, width: double.infinity),
+                    child: CafeCover(url: cafe.coverUrl, storagePath: cafe.coverPhotoPath, height: 176, width: double.infinity),
                   ),
                   Positioned(left: 12, top: 12, child: FavoriteButton(cafeId: cafe.id, cafeName: cafe.name)),
                   Positioned(right: 12, top: 12, child: OpenDistanceChip(cafe: cafe, distance: distance)),

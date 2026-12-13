@@ -165,7 +165,7 @@ class _BallotSheetState extends ConsumerState<_BallotSheet> {
                   for (final id in others)
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: CafeCover(url: cafes[id]?.coverUrl, width: 44, height: 44, radius: const BorderRadius.all(Radii.sm), iconSize: 18),
+                      leading: CafeCover(url: cafes[id]?.coverUrl, storagePath: cafes[id]?.coverPhotoPath, width: 44, height: 44, radius: const BorderRadius.all(Radii.sm), iconSize: 18),
                       title: Text(nameOf(id)),
                       trailing: TextButton.icon(
                         onPressed: ranks.length >= 5

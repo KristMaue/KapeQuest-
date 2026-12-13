@@ -108,6 +108,23 @@ void main() {
       expect(allDay.hasHours, isTrue);
     });
 
+    test('community photo is the cover only without an admin cover', () {
+      final community = Cafe.fromMap('f', {
+        'name': 'Photo Café',
+        'communityCover': {'photoId': 'p1', 'storagePath': 'quest_photos/u1/p1.jpg'},
+      });
+      expect(community.coverUrl, isNull);
+      expect(community.coverPhotoPath, 'quest_photos/u1/p1.jpg');
+      final withAdminCover = Cafe.fromMap('g', {
+        'name': 'Covered Café',
+        'photos': ['https://example.com/cover.jpg'],
+        'communityCover': {'photoId': 'p1', 'storagePath': 'quest_photos/u1/p1.jpg'},
+      });
+      expect(withAdminCover.coverUrl, 'https://example.com/cover.jpg');
+      expect(withAdminCover.coverPhotoPath, isNull);
+      expect(Cafe.fromMap('h', {'name': 'Bare', 'communityCover': null}).coverPhotoPath, isNull);
+    });
+
     test('search ignores case and accents', () {
       const c = Cafe(id: 'd', name: 'Café Niño', address: 'IT Park, Lahug');
       expect(c.matchesQuery('cafe nino'), isTrue);

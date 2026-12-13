@@ -1,11 +1,51 @@
 import { onCall } from "firebase-functions/v2/https";
+import { onDocumentWritten } from "firebase-functions/v2/firestore";
 import { FieldValue } from "firebase-admin/firestore";
 import { randomUUID } from "node:crypto";
 import { db, REGION, storage } from "./admin";
-import { enforceAppCheck, fail, requireAdmin, requireUser, str } from "./common";
+import { cafes, enforceAppCheck, fail, requireAdmin, requireUser, str } from "./common";
 import { notifyAdmins } from "./notify";
 
 export const AUTO_HIDE_REPORTS = 3;
+
+/**
+ * Sets cafes.communityCover to the café's newest public, visible quest photo
+ * (or null). The app shows it when an admin hasn't uploaded a cover. Private,
+ * hidden and deleted photos therefore drop out of the cover on their own.
+ */
+export async function refreshCommunityCover(cafeId: string) {
+  const ref = cafes().doc(cafeId);
+  const [cafe, latest] = await Promise.all([
+    ref.get(),
+    db.collection("photos")
+      .where("cafeId", "==", cafeId)
+      .where("visibility", "==", "public")
+      .where("hidden", "==", false)
+      .orderBy("createdAt", "desc")
+      .limit(1)
+      .get(),
+  ]);
+  if (!cafe.exists) return;
+  const top = latest.docs[0];
+  const cover = top
+    ? { photoId: top.id, storagePath: top.get("storagePath") as string, ownerName: (top.get("ownerName") as string) ?? "" }
+    : null;
+  const current = cafe.get("communityCover") as { photoId?: string } | null | undefined;
+  if ((current?.photoId ?? null) === (cover?.photoId ?? null)) return;
+  await ref.update({ communityCover: cover });
+}
+
+/** Keeps café community covers in step with quest photos. */
+export const onPhotoWrite = onDocumentWritten({ document: "photos/{photoId}", region: REGION }, async (event) => {
+  const before = event.data?.before;
+  const after = event.data?.after;
+  const shown = (d: typeof before) =>
+    d?.exists ? `${d.get("visibility")}|${d.get("hidden")}|${d.get("cafeId")}|${d.get("createdAt")?.toMillis?.() ?? ""}` : "";
+  // Reports, notes and moderation bookkeeping don't change the cover.
+  if (shown(before) === shown(after)) return;
+  const ids = new Set([before?.get("cafeId"), after?.get("cafeId")].filter((id): id is string => typeof id === "string" && !!id));
+  for (const id of ids) await refreshCommunityCover(id);
+});
 
 /**
  * Replaces the file's download token so links handed out while a photo was

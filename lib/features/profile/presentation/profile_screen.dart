@@ -217,7 +217,7 @@ class _Favorites extends ConsumerWidget {
                     borderRadius: Radii.card,
                     onTap: () => context.push(Routes.cafe(c.id)),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      CafeCover(url: c.coverUrl, height: 100, width: 140, radius: Radii.card, iconSize: 28),
+                      CafeCover(url: c.coverUrl, storagePath: c.coverPhotoPath, height: 100, width: 140, radius: Radii.card, iconSize: 28),
                       const SizedBox(height: 6),
                       Text(c.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
                     ]),

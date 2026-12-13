@@ -84,6 +84,19 @@ Without the Blaze plan, the emulators on your PC are the backend. [Tailscale](ht
 
 To check the connection, open `http://<tailscale-ip>:9099` in the phone's browser with Tailscale on. It should answer with a short JSON message from the Auth emulator.
 
+#### Send real verification emails (optional)
+
+The Auth emulator never sends email, so new email accounts can't verify themselves. `functions/scripts/email-relay.mjs` emails each new verification link from a Gmail account, with the link pointing at your Tailscale IP.
+
+1. Turn on 2-Step Verification for the Gmail account, then create an app password at <https://myaccount.google.com/apppasswords>.
+2. Copy `functions/email-relay.env.example` to `functions/email-relay.env.local` (git-ignored) and fill in `GMAIL_USER`, `GMAIL_APP_PASSWORD` and `LINK_HOST` (your Tailscale IP).
+3. With the emulators running, start the relay in another terminal and leave it open:
+   ```bash
+   npm --prefix functions run email-relay
+   ```
+
+The link opens on a phone with Tailscale on. After tapping it, go back to the app and continue from the verify screen. Password-reset emails are not relayed yet.
+
 ## 4. Connect a real Firebase project
 
 1. Create a project in the [Firebase console](https://console.firebase.google.com). Upgrade it to the **Blaze** plan; Cloud Functions and scheduled jobs require it.

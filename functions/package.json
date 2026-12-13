@@ -12,7 +12,8 @@
     "serve": "npm run build && firebase emulators:start",
     "seed": "node scripts/seed.mjs",
     "grant-admin": "node scripts/grant-admin.mjs",
-    "deploy": "firebase deploy --only functions"
+    "deploy": "firebase deploy --only functions",
+    "email-relay": "node scripts/email-relay.mjs"
   },
   "dependencies": {
     "firebase-admin": "^14.5.1",
@@ -20,6 +21,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "nodemailer": "^10.6.6",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   }

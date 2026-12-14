@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../shared/widgets/kq_svg.dart';
+import '../../../core/config/env.dart';
 import '../../../core/routing/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -32,11 +34,20 @@ import 'widgets/map_pins.dart';
 /// Cebu City centre, used until the user's location is known.
 const _cebu = LatLng(10.3157, 123.8854);
 
-/// OpenStreetMap's free tiles: no API key or billing. Their usage policy
-/// (operations.osmfoundation.org/policies/tiles) allows light use like
-/// development and testing, and requires the attribution shown on the map.
-/// For heavy production traffic, switch this URL to a tile provider's.
-const _tileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+/// Map tiles come from MapTiler when MAPTILER_KEY is set (free plan, no card).
+/// Without a key they come from OpenStreetMap's own servers, whose usage
+/// policy (operations.osmfoundation.org/policies/tiles) only allows light use
+/// such as development.
+const _useMapTiler = Env.maptilerKey != '';
+
+/// Tile URL for the current theme. "{r}" becomes "@2x" on high-density
+/// screens, so MapTiler sends sharp tiles.
+String _tileUrl({required bool dark}) {
+  if (!_useMapTiler) return 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  final style = dark && Env.maptilerDarkStyle != '' ? Env.maptilerDarkStyle : Env.maptilerStyle;
+  return 'https://api.maptiler.com/maps/${Uri.encodeComponent(style)}/256/{z}/{x}/{y}{r}.png'
+      '?key=${Uri.encodeQueryComponent(Env.maptilerKey)}';
+}
 
 class SelectedCafe extends Notifier<String?> {
   @override
@@ -156,7 +167,12 @@ class _MapScreenState extends ConsumerState<MapScreen> with TickerProviderStateM
                       onTap: (_, _) => ref.read(selectedMapCafeProvider.notifier).select(null),
                     ),
                     children: [
-                      TileLayer(urlTemplate: _tileUrl, userAgentPackageName: 'com.kapequest.kapequest', maxZoom: 19),
+                      TileLayer(
+                        urlTemplate: _tileUrl(dark: AppColors.isDark),
+                        userAgentPackageName: 'com.kapequest.kapequest',
+                        retinaMode: _useMapTiler && RetinaMode.isHighDensity(context),
+                        maxZoom: 19,
+                      ),
                       MarkerLayer(markers: [
                         if (location != null)
                           Marker(point: LatLng(location.lat, location.lng), width: 36, height: 36, child: const MyLocationDot()),
@@ -178,6 +194,8 @@ class _MapScreenState extends ConsumerState<MapScreen> with TickerProviderStateM
                 ),
                 const Positioned(left: 12, right: 12, top: 12, child: _Legend()),
                 const Positioned(right: 12, top: 62, child: _Attribution()),
+                // MapTiler's free plan requires its logo, linked to maptiler.com.
+                if (_useMapTiler) const Positioned(left: 12, top: 62, child: _MapTilerLogo()),
                 if (selected != null)
                   Positioned(
                     left: 12,
@@ -705,23 +723,62 @@ class _SearchFilterSheetState extends ConsumerState<_SearchFilterSheet> {
   }
 }
 
-/// "© OpenStreetMap contributors", required by the OSM tile licence. Tapping
-/// it opens the copyright page.
+/// Map credits required by the tile licences: "© MapTiler" (when MapTiler
+/// serves the tiles) and "© OpenStreetMap contributors", each linking to its
+/// copyright page. The bottom of the map is covered by the café sheet, so
+/// they sit at the top.
 class _Attribution extends StatelessWidget {
   const _Attribution();
 
   @override
   Widget build(BuildContext context) {
+    final style = TextStyle(fontSize: 10, color: AppColors.inkMuted);
+    Widget link(String text, String url) => Semantics(
+          link: true,
+          label: 'Map data $text',
+          excludeSemantics: true,
+          child: GestureDetector(
+            onTap: () => launchUrl(Uri.parse(url)),
+            child: Text(text, style: style),
+          ),
+        );
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(color: AppColors.surface.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(4)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (_useMapTiler) ...[
+          link('© MapTiler', 'https://www.maptiler.com/copyright/'),
+          const SizedBox(width: 4),
+        ],
+        link('© OpenStreetMap contributors', 'https://www.openstreetmap.org/copyright'),
+      ]),
+    );
+  }
+}
+
+/// MapTiler's logo, linking to maptiler.com (required on the free plan).
+/// Loaded from MapTiler; shows the name as text if the logo can't load.
+class _MapTilerLogo extends StatelessWidget {
+  const _MapTilerLogo();
+
+  @override
+  Widget build(BuildContext context) {
+    final fallback = Text('MapTiler', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.inkMuted));
     return Semantics(
       link: true,
-      label: 'Map data © OpenStreetMap contributors',
+      label: 'MapTiler',
       excludeSemantics: true,
       child: GestureDetector(
-        onTap: () => launchUrl(Uri.parse('https://www.openstreetmap.org/copyright')),
+        onTap: () => launchUrl(Uri.parse('https://www.maptiler.com/')),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          decoration: BoxDecoration(color: AppColors.surface.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(4)),
-          child: Text('© OpenStreetMap contributors', style: TextStyle(fontSize: 10, color: AppColors.inkMuted)),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(4)),
+          child: SvgPicture.network(
+            'https://api.maptiler.com/resources/logo.svg',
+            height: 18,
+            placeholderBuilder: (_) => fallback,
+            errorBuilder: (_, _, _) => fallback,
+          ),
         ),
       ),
     );

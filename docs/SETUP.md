@@ -147,9 +147,17 @@ All callable functions and schedules run in `asia-southeast1` with the `Asia/Man
 
 ## 5. Map tiles
 
-The Map tab uses [flutter_map](https://pub.dev/packages/flutter_map) with OpenStreetMap's free tiles, so it needs no API key or billing account. The tile URL is `_tileUrl` in `lib/features/map/presentation/map_screen.dart`.
+The Map tab uses [flutter_map](https://pub.dev/packages/flutter_map) with raster tiles from [MapTiler](https://www.maptiler.com/). The free plan needs no card.
 
-OpenStreetMap's [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) allows light use such as development, demos and testing, and requires the "© OpenStreetMap contributors" credit the map shows. Before a public launch with many users, switch `_tileUrl` to a tile provider (for example MapTiler or Stadia Maps, which have free plans) and update the credit to match its terms.
+1. Create a free account at <https://cloud.maptiler.com/> and copy your API key from **API keys**.
+2. Put it in your env file (`env/dev.json`, `env/tailscale.json` and so on; all git-ignored): `"MAPTILER_KEY": "<your key>"`.
+3. Optional: `"MAPTILER_STYLE"` picks the map style (default `streets-v4`), and `"MAPTILER_DARK_STYLE"` sets a different style for dark mode. Style IDs are listed in the MapTiler Cloud **Maps** page.
+
+The key ends up inside the app, as with any map key. Watch its usage in MapTiler Cloud. If it's ever misused, delete it there and make a new one.
+
+The map shows "© MapTiler © OpenStreetMap contributors", linked to their copyright pages, and MapTiler's logo, which the free plan requires. Both sit at the top of the map, because the café sheet covers the bottom.
+
+Without `MAPTILER_KEY`, the map falls back to OpenStreetMap's own tile servers. Their [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) only allows light use such as development and testing, so set a key before a public launch.
 
 ## 6. Google and Apple sign-in
 

@@ -14,6 +14,16 @@ abstract final class Env {
   /// an ID token from Google Sign-In.
   static const googleServerClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
 
+  /// MapTiler API key for the map tiles (free account at cloud.maptiler.com).
+  /// Without one the map falls back to OpenStreetMap's own tile servers,
+  /// which are only meant for light use such as development.
+  static const maptilerKey = String.fromEnvironment('MAPTILER_KEY');
+
+  /// MapTiler map style for the tiles, and an optional one for dark mode
+  /// (leave empty to use [maptilerStyle] in both themes).
+  static const maptilerStyle = String.fromEnvironment('MAPTILER_STYLE', defaultValue: 'streets-v4');
+  static const maptilerDarkStyle = String.fromEnvironment('MAPTILER_DARK_STYLE');
+
   /// Region the Cloud Functions are deployed to (closest to Cebu).
   static const functionsRegion = String.fromEnvironment('FUNCTIONS_REGION', defaultValue: 'asia-southeast1');
 }

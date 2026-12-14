@@ -31,6 +31,9 @@ class _AdminCafesScreenState extends ConsumerState<AdminCafesScreen> {
   @override
   Widget build(BuildContext context) {
     final cafes = ref.watch(adminCafesProvider);
+    // Active cafés with no opening hours: a to-do list for admins. Each one
+    // drops off as soon as its hours are saved.
+    final missingHours = (cafes.value ?? const <Cafe>[]).where(_missingHours).length;
     return AdminGate(
       title: 'Cafés',
       fab: FloatingActionButton.extended(
@@ -49,7 +52,13 @@ class _AdminCafesScreenState extends ConsumerState<AdminCafesScreen> {
         SizedBox(
           height: 48,
           child: ListView(scrollDirection: Axis.horizontal, padding: Space.page, children: [
-            for (final f in const [('all', 'All'), ('inactive', 'Inactive'), ('unverified', 'Unverified'), ('sample', 'Sample data')])
+            for (final f in [
+              ('all', 'All'),
+              ('hours', cafes.hasValue ? 'Missing hours ($missingHours)' : 'Missing hours'),
+              ('inactive', 'Inactive'),
+              ('unverified', 'Unverified'),
+              ('sample', 'Sample data'),
+            ])
               Padding(
                 padding: const EdgeInsets.only(right: Space.xs, top: Space.xs),
                 child: ChoiceChip(label: Text(f.$2), selected: _filter == f.$1, onSelected: (_) => setState(() => _filter = f.$1)),
@@ -64,13 +73,18 @@ class _AdminCafesScreenState extends ConsumerState<AdminCafesScreen> {
               final list = all.where((c) {
                 if (!c.matchesQuery(_q)) return false;
                 return switch (_filter) {
+                  'hours' => _missingHours(c),
                   'inactive' => !c.isActive,
                   'unverified' => !c.verified,
                   'sample' => c.isSample,
                   _ => true,
                 };
               }).toList();
-              if (list.isEmpty) return const EmptyView(icon: Icons.storefront_outlined, title: 'No cafés here');
+              if (list.isEmpty) {
+                return _filter == 'hours' && _q.isEmpty
+                    ? const EmptyView(icon: Icons.task_alt_rounded, title: 'Every active café has its hours')
+                    : const EmptyView(icon: Icons.storefront_outlined, title: 'No cafés here');
+              }
               return ListView.separated(
                 padding: const EdgeInsets.only(bottom: 96),
                 itemCount: list.length,
@@ -84,7 +98,11 @@ class _AdminCafesScreenState extends ConsumerState<AdminCafesScreen> {
                       Flexible(child: Text(c.name, overflow: TextOverflow.ellipsis)),
                       if (c.isSample) const Padding(padding: EdgeInsets.only(left: 6), child: SampleTag()),
                     ]),
-                    subtitle: Text(c.address, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    subtitle: Text(
+                      _missingHours(c) && _filter != 'hours' ? '${c.address} · No hours' : c.address,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                       IconButton(
                         tooltip: c.verified ? 'Unverify' : 'Verify',
@@ -106,6 +124,8 @@ class _AdminCafesScreenState extends ConsumerState<AdminCafesScreen> {
     );
   }
 }
+
+bool _missingHours(Cafe c) => c.isActive && !c.hasHours;
 
 /// Add or edit a café: details, coordinates, radius, hours, amenities,
 /// photos, verification, activation and the active quest.

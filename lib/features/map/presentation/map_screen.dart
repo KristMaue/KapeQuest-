@@ -168,6 +168,8 @@ class _MapScreenState extends ConsumerState<MapScreen> with TickerProviderStateM
                     ),
                     children: [
                       TileLayer(
+                        // Keyed by URL so switching theme loads the other style's tiles.
+                        key: ValueKey(_tileUrl(dark: AppColors.isDark)),
                         urlTemplate: _tileUrl(dark: AppColors.isDark),
                         userAgentPackageName: 'com.kapequest.kapequest',
                         retinaMode: _useMapTiler && RetinaMode.isHighDensity(context),

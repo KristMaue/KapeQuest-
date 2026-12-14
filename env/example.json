@@ -4,5 +4,6 @@
   "FUNCTIONS_REGION": "asia-southeast1",
   "GOOGLE_SERVER_CLIENT_ID": "",
   "MAPTILER_KEY": "",
-  "MAPTILER_STYLE": "streets-v4"
+  "MAPTILER_STYLE": "streets-v4",
+  "MAPTILER_DARK_STYLE": "streets-v4-dark"
 }

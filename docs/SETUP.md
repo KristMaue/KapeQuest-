@@ -151,7 +151,7 @@ The Map tab uses [flutter_map](https://pub.dev/packages/flutter_map) with raster
 
 1. Create a free account at <https://cloud.maptiler.com/> and copy your API key from **API keys**.
 2. Put it in your env file (`env/dev.json`, `env/tailscale.json` and so on; all git-ignored): `"MAPTILER_KEY": "<your key>"`.
-3. Optional: `"MAPTILER_STYLE"` picks the map style (default `streets-v4`), and `"MAPTILER_DARK_STYLE"` sets a different style for dark mode. Style IDs are listed in the MapTiler Cloud **Maps** page.
+3. Optional: `"MAPTILER_STYLE"` picks the map style (default `streets-v4`), and `"MAPTILER_DARK_STYLE"` picks the dark-mode style (default `streets-v4-dark`; set it to `""` to use the same style in both themes). Style IDs are listed in the MapTiler Cloud **Maps** page.
 
 The key ends up inside the app, as with any map key. Watch its usage in MapTiler Cloud. If it's ever misused, delete it there and make a new one.
 

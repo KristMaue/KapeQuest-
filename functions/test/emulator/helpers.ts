@@ -6,6 +6,13 @@ import { db } from "../../src/admin";
 export const PROJECT = process.env.GCLOUD_PROJECT!;
 if (PROJECT !== "demo-kapequest-test") throw new Error("Run these with `npm run test:emulator`.");
 
+/** Deletes every Auth account in the test project. */
+export async function clearAuth() {
+  const host = process.env.FIREBASE_AUTH_EMULATOR_HOST;
+  const res = await fetch(`http://${host}/emulator/v1/projects/${PROJECT}/accounts`, { method: "DELETE" });
+  if (!res.ok) throw new Error(`Couldn't clear the Auth emulator (${res.status}). Is it running?`);
+}
+
 /** Wipes the test project only; the kapequest data in the emulator is untouched. */
 export async function clearFirestore() {
   const host = process.env.FIRESTORE_EMULATOR_HOST;
@@ -26,6 +33,8 @@ export function restoreClock() {
 interface Caller {
   admin?: boolean;
   verified?: boolean;
+  /** When the user last signed in, in seconds; defaults to now. */
+  authTime?: number;
 }
 
 /** Runs a callable function as a signed-in user, the way the app would. */
@@ -43,7 +52,7 @@ export function call<T>(
         email_verified: caller.verified ?? true,
         admin: caller.admin ?? false,
         firebase: { sign_in_provider: "password" },
-        auth_time: Math.floor(Date.now() / 1000),
+        auth_time: caller.authTime ?? Math.floor(Date.now() / 1000),
       },
       rawToken: "",
     },

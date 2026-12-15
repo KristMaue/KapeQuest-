@@ -19,6 +19,7 @@ export default defineConfig({
       FIREBASE_CONFIG: JSON.stringify({ projectId: PROJECT, storageBucket: `${PROJECT}.appspot.com` }),
       FIRESTORE_EMULATOR_HOST: "127.0.0.1:8080",
       FIREBASE_STORAGE_EMULATOR_HOST: "127.0.0.1:9199",
+      FIREBASE_AUTH_EMULATOR_HOST: "127.0.0.1:9099",
       // Never reach real Google services from a test.
       GOOGLE_APPLICATION_CREDENTIALS: "",
     },

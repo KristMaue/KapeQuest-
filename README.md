@@ -73,10 +73,10 @@ The client never writes rewards, votes or rankings. Firestore rules allow users 
 flutter analyze
 flutter test                 # levels, PHT weeks, geo, café hours and filters, recommendation order, ballots, route guard
 cd functions && npm test     # server rules: time, geo, scoring, quest time rules, CSV
-npm run test:emulator        # stamps, reviews and the weekly winner, against the emulators
+npm run test:emulator        # stamps, reviews, weekly winner, gallery, accounts, against the emulators
 ```
 
-`test:emulator` needs the Firestore and Storage emulators running. It uses its own project (`demo-kapequest-test`), so it never touches your `kapequest` emulator data.
+`test:emulator` needs the Firestore, Storage and Auth emulators running. It uses its own project (`demo-kapequest-test`), so it never touches your `kapequest` emulator data.
 
 ## Development data
 

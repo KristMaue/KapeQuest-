@@ -83,6 +83,8 @@ npm run demo-accounts -- --emulator --remove   # delete them and take back their
 
 They check in, review and vote through the real Cloud Functions, so XP, stamps, ratings and the weekly leaderboard add up. Each one is flagged `isDemo: true`. They all use the password `KapeDemo2026` (emails such as `bloom.demo@example.com`, listed in the script), so you can sign in as one. Check-ins are once per café per day and ballots are per week, so after Monday rerun the script to put them back on the new week's leaderboard. Demo reviews are deliberately short and generic, because the cafés are real businesses.
 
+They also complete the weekly quest at each of the ten demo cafés with a public photo, so the galleries and community covers have pictures. The photos in `functions/data/demo-photos/` are CC0 drink photos from Wikimedia Commons (sources in `CREDITS.md` there): generic "what I ordered" shots, not pictures of the cafés. So that each photo fits its quest, the script sets those cafés' `activeQuestId` (for example "Order something iced" for the iced latte). The Monday rotation then picks new quests as usual. Removing the demo accounts deletes their photos too.
+
 **Testing GPS check-in on an emulator:** set the emulator's location to a café's coordinates (Extended controls → Location). The Android emulator's simulated location is normally not flagged as mocked. A phone running a mock-location app is flagged, and the server rejects the check-in, as the SDD requires.
 
 ### Use the emulators from anywhere with Tailscale (free, no card)

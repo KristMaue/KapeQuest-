@@ -14,8 +14,16 @@
 // The cafés come from the OpenStreetMap import (scripts/osm-cafes.mjs). Demo
 // reviews are short and generic on purpose: they are sample data about real
 // businesses, so they make no specific claims.
+//
+// Some explorers also complete the café's weekly quest with a photo from
+// data/demo-photos (CC0 drink photos from Wikimedia Commons, see CREDITS.md),
+// through startQuest and submitQuest, and make it public. These are generic
+// "what I ordered" shots, not pictures of the cafés. To give each photo a
+// quest it fits, the script sets those cafés' activeQuestId; the Monday
+// rotation picks new quests as usual.
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 
 const require = createRequire(import.meta.url);
 const args = new Set(process.argv.slice(2));
@@ -30,6 +38,7 @@ const AUTH = "http://127.0.0.1:9099";
 const FUNCTIONS = `http://127.0.0.1:5001/${projectId}/${REGION}`;
 process.env.FIRESTORE_EMULATOR_HOST ??= "127.0.0.1:8080";
 process.env.FIREBASE_AUTH_EMULATOR_HOST ??= "127.0.0.1:9099";
+process.env.FIREBASE_STORAGE_EMULATOR_HOST ??= "127.0.0.1:9199";
 
 export const DEMO_PASSWORD = "KapeDemo2026";
 
@@ -64,10 +73,42 @@ const PEOPLE = [
   { name: "Aisha", email: "aisha.demo@example.com", visits: [[3, 4], [6, 4], [0, 4], [1, 3], [8, 5], [7, 5]] },
 ];
 
+/**
+ * Quest photos: [explorer, café index, file in data/demo-photos]. Each
+ * explorer checked in at that café above. QUEST_FOR sets a quest the photo fits.
+ */
+const PHOTOS = [
+  ["Bloom", 0, "hot-cappuccino.jpg"],
+  ["Stella", 0, "hot-latte-cafe-cup.jpg"],
+  ["Musa", 1, "yellow-cup-latte.jpg"],
+  ["Stella", 2, "iced-latte.jpg"],
+  ["Flora", 3, "latte-art-tulip.jpg"],
+  ["Bloom", 4, "latte-dark-cup.jpg"],
+  ["Musa", 5, "latte-top-down.jpg"],
+  ["Aisha", 6, "red-cup-mocha.jpg"],
+  ["Flora", 7, "latte-art-glass.jpg"],
+  ["Tecna", 8, "matcha-latte.jpg"],
+  ["Tecna", 9, "iced-coffee-cream.jpg"],
+];
+const QUEST_FOR = {
+  0: "df04", // Order something hot
+  1: "pc06", // Find something yellow
+  2: "df03", // Order something iced
+  3: "df10", // Capture latte art
+  4: "df01", // Order the café's best-seller
+  5: "pc05", // Top-down shot of your drink
+  6: "pc02", // Something red with your cup
+  7: "df10", // Capture latte art
+  8: "df05", // Try a non-coffee drink
+  9: "df02", // A drink you have never ordered before
+};
+
 const { initializeApp } = require("firebase-admin/app");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
-initializeApp({ projectId });
+const { getStorage } = require("firebase-admin/storage");
+initializeApp({ projectId, storageBucket: `${projectId}.firebasestorage.app` });
 const db = getFirestore();
+const bucket = getStorage().bucket();
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const owner = { Authorization: "Bearer owner", "Content-Type": "application/json" };
@@ -115,6 +156,26 @@ async function waitForProfile(uid) {
   throw new Error(`Profile for ${uid} was not created. Are the Functions emulators running?`);
 }
 
+/** Completes the café's quest with a demo photo and makes the photo public. */
+async function questPhoto(user, cafeId, g, file) {
+  let session;
+  try {
+    session = await call(user, "startQuest", { cafeId });
+  } catch (e) {
+    if (e.status === "ALREADY_EXISTS") return false; // done this week already
+    throw e;
+  }
+  const photoId = "demo-" + createHash("sha1").update(`${user.uid}/${cafeId}/${session.questId}/${file}`).digest("hex").slice(0, 20);
+  const bytes = readFileSync(new URL(`../data/demo-photos/${file}`, import.meta.url));
+  await bucket.file(`quest_photos/${user.uid}/${photoId}.jpg`).save(bytes, {
+    contentType: "image/jpeg",
+    metadata: { metadata: { source: "in_app_camera" } },
+  });
+  await call(user, "submitQuest", { submissionId: session.submissionId, photoId, lat: g.latitude, lng: g.longitude, accuracy: 8, isMocked: false });
+  await call(user, "setPhotoVisibility", { photoId, visibility: "public" });
+  return true;
+}
+
 async function add() {
   const cafeDocs = await db.getAll(...CAFES.map((id) => db.doc(`cafes/${id}`)));
   const missing = cafeDocs.filter((d) => !d.exists || d.get("isActive") !== true || !d.get("geo")).map((d) => d.id);
@@ -127,6 +188,9 @@ async function add() {
   const name = new Map(cafeDocs.map((d) => [d.id, d.get("name")]));
   let pick = 0;
   let votingClosed = false;
+
+  // Give each café with a demo photo a quest that the photo fits.
+  await Promise.all(Object.entries(QUEST_FOR).map(([i, questId]) => db.doc(`cafes/${CAFES[i]}`).update({ activeQuestId: questId })));
 
   for (const person of PEOPLE) {
     const user = await account(person);
@@ -146,6 +210,11 @@ async function add() {
       await call(user, "submitReview", { cafeId, rating: stars, text: texts[pick++ % texts.length] });
     }
 
+    let photos = 0;
+    for (const [who, i, file] of PHOTOS) {
+      if (who === person.name && (await questPhoto(user, CAFES[i], geo.get(CAFES[i]), file))) photos++;
+    }
+
     // Ballot: up to three visited cafés, the explorer's favourites first.
     const ranked = [...person.visits].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([i]) => CAFES[i]);
     if (!votingClosed) {
@@ -157,7 +226,7 @@ async function add() {
         console.log("Voting is closed right now (Sunday 23:59 to Monday), so no demo ballots were cast.");
       }
     }
-    console.log(`✓ ${person.name}: ${person.visits.length} check-ins and reviews${votingClosed ? "" : `, ballot ${ranked.map((id) => name.get(id)).join(" > ")}`}`);
+    console.log(`✓ ${person.name}: ${person.visits.length} check-ins and reviews${photos ? `, ${photos} quest photo${photos > 1 ? "s" : ""}` : ""}${votingClosed ? "" : `, ballot ${ranked.map((id) => name.get(id)).join(" > ")}`}`);
   }
   console.log(`\n${PEOPLE.length} demo explorers ready. Sign in as any of them with password ${DEMO_PASSWORD}.`);
 }
@@ -185,7 +254,7 @@ async function remove() {
       const rows = await board.collection("cafes").where("voterCount", "<=", 0).get();
       await Promise.all(rows.docs.map((r) => r.ref.delete()));
     }
-    // Everything else (stamps, check-ins, reviews and ratings, inbox, Auth)
+    // Everything else (stamps, check-ins, reviews and ratings, quest photos, inbox, Auth)
     // goes the same way as a real account deletion.
     const email = u.get("email");
     try {

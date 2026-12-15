@@ -72,6 +72,17 @@ node scripts/osm-cafes.mjs import --emulator --hide-samples
 
 To refresh the file from OpenStreetMap, run `node scripts/osm-cafes.mjs fetch`. The public Overpass servers are often busy, so the script retries for a few minutes. On a real project, import the same CSV from **Admin → Reports & jobs → Import cafés from CSV** instead. Most of these cafés have no opening hours or photos yet; the app shows "Hours not listed" for them, and admins can fill in details and verify each café. The data is © OpenStreetMap contributors under the ODbL (see `functions/data/README.md`), so the café page credits it.
 
+**Demo explorers:** to fill the leaderboard, voting and reviews for a demo, add six demo accounts after importing the OpenStreetMap cafés:
+
+```bash
+cd functions
+npm run build
+npm run demo-accounts -- --emulator            # add or refresh
+npm run demo-accounts -- --emulator --remove   # delete them and take back their votes
+```
+
+They check in, review and vote through the real Cloud Functions, so XP, stamps, ratings and the weekly leaderboard add up. Each one is flagged `isDemo: true`. They all use the password `KapeDemo2026` (emails such as `bloom.demo@example.com`, listed in the script), so you can sign in as one. Check-ins are once per café per day and ballots are per week, so after Monday rerun the script to put them back on the new week's leaderboard. Demo reviews are deliberately short and generic, because the cafés are real businesses.
+
 **Testing GPS check-in on an emulator:** set the emulator's location to a café's coordinates (Extended controls → Location). The Android emulator's simulated location is normally not flagged as mocked. A phone running a mock-location app is flagged, and the server rejects the check-in, as the SDD requires.
 
 ### Use the emulators from anywhere with Tailscale (free, no card)

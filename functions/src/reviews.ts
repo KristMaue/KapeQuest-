@@ -33,22 +33,26 @@ export function parseReviewText(v: unknown): string {
 /**
  * Sets cafes.rating to { avg, count } over the café's visible reviews, or
  * null when it has none. Hidden reviews don't count.
+ *
+ * Several reviews can land at once, each starting its own run. The café is
+ * read first and the reviews counted inside one transaction, so runs on the
+ * same café take turns and the last to commit has seen every review; an
+ * older, slower run can't overwrite a newer total.
  */
 export async function refreshCafeRating(cafeId: string) {
-  const agg = await reviews()
-    .where("cafeId", "==", cafeId)
-    .where("hidden", "==", false)
-    .aggregate({ count: AggregateField.count(), avg: AggregateField.average("rating") })
-    .get();
-  const count = agg.data().count;
-  const avg = agg.data().avg ?? 0;
-  const rating = count > 0 ? { avg: Math.round(avg * 100) / 100, count } : null;
   const ref = cafes().doc(cafeId);
-  const cafe = await ref.get();
-  if (!cafe.exists) return;
-  const current = cafe.get("rating") as { avg?: number; count?: number } | null | undefined;
-  if ((current?.avg ?? null) === (rating?.avg ?? null) && (current?.count ?? 0) === (rating?.count ?? 0)) return;
-  await ref.update({ rating });
+  const visible = reviews().where("cafeId", "==", cafeId).where("hidden", "==", false);
+  await db.runTransaction(async (tx) => {
+    const cafe = await tx.get(ref);
+    if (!cafe.exists) return;
+    const agg = await tx.get(visible.aggregate({ count: AggregateField.count(), avg: AggregateField.average("rating") }));
+    const count = agg.data().count;
+    const avg = agg.data().avg ?? 0;
+    const rating = count > 0 ? { avg: Math.round(avg * 100) / 100, count } : null;
+    const current = cafe.get("rating") as { avg?: number; count?: number } | null | undefined;
+    if ((current?.avg ?? null) === (rating?.avg ?? null) && (current?.count ?? 0) === (rating?.count ?? 0)) return;
+    tx.update(ref, { rating });
+  });
 }
 
 /** Keeps each café's rating summary in step with its reviews. */

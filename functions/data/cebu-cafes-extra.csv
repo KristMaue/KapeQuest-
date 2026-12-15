@@ -1,0 +1,4 @@
+id,name,description,address,lat,lng,amenities,is24h,hours,verified,isActive,checkInRadiusM,photoUrl
+kq-sm-seaside-bo-s-coffee,Bo's Coffee - SM Seaside City,,"2/F SM Seaside City, South Road Properties, Mambaling, Cebu City",10.280389,123.881833,,false,,false,true,100,
+kq-sm-seaside-starbucks-coffee,Starbucks - SM Seaside City,,"UGF/GF/FF SM Seaside City, South Road Properties, Mambaling, Cebu City",10.280389,123.881833,,false,,false,true,100,
+kq-sm-seaside-the-coffee-bean-tea-leaf,The Coffee Bean & Tea Leaf - SM Seaside City,,"SM Seaside City, South Road Properties, Mambaling, Cebu City",10.280389,123.881833,,false,,false,true,100,

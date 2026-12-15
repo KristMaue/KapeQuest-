@@ -15,6 +15,10 @@
 //
 //      On a real project, use the admin screen's CSV import with the same file.
 //
+//   3. Extra cafés that aren't on OpenStreetMap (data/cebu-cafes-extra.csv,
+//      same format, see data/README.md). Imports only that file:
+//        node functions/scripts/osm-cafes.mjs import --emulator --extra
+//
 // Data © OpenStreetMap contributors, available under the Open Database License
 // (https://www.openstreetmap.org/copyright). Keep that credit wherever the
 // data is shown.
@@ -27,6 +31,7 @@ const require = createRequire(import.meta.url);
 const { parseCsv, parseHours, toCsv } = require("../lib/shared/csv.js");
 
 const csvPath = fileURLToPath(new URL("../data/cebu-cafes-osm.csv", import.meta.url));
+const extraCsvPath = fileURLToPath(new URL("../data/cebu-cafes-extra.csv", import.meta.url));
 const HEADER = [
   "id", "name", "description", "address", "lat", "lng", "amenities", "is24h", "hours",
   "verified", "isActive", "checkInRadiusM", "photoUrl",
@@ -223,7 +228,8 @@ async function importCafes(args) {
   initializeApp({ projectId });
   const db = getFirestore();
 
-  const [header, ...rows] = parseCsv(readFileSync(csvPath, "utf8"));
+  const extra = args.has("--extra");
+  const [header, ...rows] = parseCsv(readFileSync(extra ? extraCsvPath : csvPath, "utf8"));
   const col = Object.fromEntries(header.map((h, i) => [h.trim(), i]));
   const get = (r, k) => (r[col[k]] ?? "").trim();
 
@@ -253,7 +259,7 @@ async function importCafes(args) {
       isActive: get(r, "isActive") !== "false",
       checkInRadiusM: Number(get(r, "checkInRadiusM")) || 50,
       isSample: false,
-      source: "openstreetmap",
+      source: extra ? "listing" : "openstreetmap",
       updatedAt: FieldValue.serverTimestamp(),
     };
     if (!existing.has(id)) {
@@ -278,7 +284,7 @@ async function importCafes(args) {
     hidden = samples.size;
   }
   await writer.close();
-  console.log(`Imported ${rows.length} OpenStreetMap cafés into ${projectId} (${added} new, ${rows.length - added} updated).`);
+  console.log(`Imported ${rows.length} ${extra ? "extra" : "OpenStreetMap"} cafés into ${projectId} (${added} new, ${rows.length - added} updated).`);
   if (hidden) console.log(`Hid ${hidden} sample cafés (isActive: false).`);
 }
 
@@ -289,7 +295,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (command === "fetch") await fetchCafes();
   else if (command === "import") await importCafes(new Set(rest));
   else {
-    console.error("Usage: osm-cafes.mjs fetch | import --emulator [--hide-samples]");
+    console.error("Usage: osm-cafes.mjs fetch | import --emulator [--hide-samples] [--extra]");
     process.exit(1);
   }
 }

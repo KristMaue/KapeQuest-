@@ -10,6 +10,7 @@ import '../../../core/routing/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/errors.dart';
+import '../../../core/utils/haptics.dart';
 import '../../../shared/models/cafe.dart';
 import '../../../shared/widgets/celebrate.dart';
 import '../../../shared/widgets/kq_button.dart';
@@ -136,6 +137,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                       onTrailing: () => context.go(Routes.map),
                     ),
                   ),
+                  const SliverToBoxAdapter(child: _SortMenu()),
                   ...feed.when(
                     loading: () => [const SliverToBoxAdapter(child: SkeletonList())],
                     error: (e, _) => [
@@ -300,6 +302,63 @@ class _SectionTitle extends StatelessWidget {
                     ),
                   ),
         ],
+      ),
+    );
+  }
+}
+
+/// "Sort: Recommended ▾" above the feed. Nearest needs location; without it
+/// the user is told how to turn it on and the order stays the same.
+class _SortMenu extends ConsumerWidget {
+  const _SortMenu();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sort = ref.watch(exploreSortProvider);
+    final hasLocation = ref.watch(userLocationProvider).value != null;
+    final style = TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, fontWeight: FontWeight.w500, color: AppColors.ink);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Space.md, 2, Space.md, 0),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: PopupMenuButton<CafeSort>(
+          tooltip: 'Sort cafés',
+          initialValue: sort,
+          position: PopupMenuPosition.under,
+          onSelected: (s) {
+            Haptics.toggle();
+            if (s == CafeSort.distance && !hasLocation) {
+              showSnack(context, 'Turn on location to sort by distance.');
+              return;
+            }
+            ref.read(exploreSortProvider.notifier).set(s);
+          },
+          itemBuilder: (_) => [
+            for (final s in CafeSort.values)
+              PopupMenuItem(
+                value: s,
+                child: Row(children: [
+                  Icon(s.icon, size: 18, color: s == sort ? AppColors.roast : AppColors.inkMuted),
+                  const SizedBox(width: Space.sm),
+                  Text(s.label, style: TextStyle(fontWeight: s == sort ? FontWeight.w700 : FontWeight.w400)),
+                ]),
+              ),
+          ],
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: AppColors.parchment,
+              borderRadius: const BorderRadius.all(Radii.pill),
+              border: Border.all(color: AppColors.latte),
+            ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(Icons.sort_rounded, size: 16, color: AppColors.roast),
+              const SizedBox(width: 6),
+              Text('Sort: ${sort.label}', style: style),
+              Icon(Icons.arrow_drop_down_rounded, size: 20, color: AppColors.inkMuted),
+            ]),
+          ),
+        ),
       ),
     );
   }

@@ -24,6 +24,7 @@ class ExploreFilterTabs extends ConsumerWidget {
 
   static const _order = [
     AmenityFilter.openNow,
+    AmenityFilter.topRated,
     AmenityFilter.wifi,
     AmenityFilter.outlets,
     AmenityFilter.quiet,

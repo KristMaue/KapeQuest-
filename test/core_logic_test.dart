@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kapequest/core/routing/redirect.dart';
 import 'package:kapequest/core/routing/routes.dart';
@@ -234,6 +235,53 @@ void main() {
       final c = Cafe.fromMap('c1', {'name': 'Kape', 'address': 'Lahug, Cebu City', 'rating': {'avg': 4.5, 'count': 2}});
       expect(cafeMetaLine(c).startsWith('★ 4.5 (2)'), isTrue);
       expect(cafeMetaLine(Cafe.fromMap('c2', {'name': 'X', 'address': 'Lahug, Cebu City'})).contains('★'), isFalse);
+    });
+  });
+
+  group('Filter and sort by rating', () {
+    final now = DateTime.utc(2026, 12, 15, 4);
+    const me = UserLocation(lat: 10.30, lng: 123.90);
+    Cafe cafe(String id, {double? avg, int count = 0, double lat = 10.30}) => Cafe.fromMap(id, {
+          'name': id,
+          'geo': GeoPoint(lat, 123.90),
+          if (avg != null) 'rating': {'avg': avg, 'count': count},
+        });
+    final cafes = [
+      cafe('near-unrated', lat: 10.300),
+      cafe('far-4.8', avg: 4.8, count: 3, lat: 10.40),
+      cafe('mid-4.8-many', avg: 4.8, count: 20, lat: 10.35),
+      cafe('near-3.9', avg: 3.9, count: 5, lat: 10.301),
+      cafe('far-5', avg: 5, count: 1, lat: 10.45),
+    ];
+    List<String> ids(List<CafeView> v) => [for (final x in v) x.cafe.id];
+
+    test('4★ & up keeps only cafés averaging at least 4 stars', () {
+      final out = CafeService.recommend(cafes: cafes, filters: {AmenityFilter.topRated}, query: '', now: now, location: me);
+      expect(ids(out).toSet(), {'far-4.8', 'mid-4.8-many', 'far-5'});
+    });
+
+    test('top rated: highest average, then more reviews, unrated last', () {
+      final out = CafeService.recommend(cafes: cafes, filters: const {}, query: '', now: now, location: me, sort: CafeSort.rating);
+      expect(ids(out), ['far-5', 'mid-4.8-many', 'far-4.8', 'near-3.9', 'near-unrated']);
+    });
+
+    test('nearest sort ignores ratings and the weekly ranking', () {
+      final out = CafeService.recommend(
+        cafes: cafes,
+        filters: const {},
+        query: '',
+        now: now,
+        location: me,
+        cafeOfWeekId: 'far-5',
+        sort: CafeSort.distance,
+      );
+      expect(ids(out), ['near-unrated', 'near-3.9', 'mid-4.8-many', 'far-4.8', 'far-5']);
+    });
+
+    test('recommended still puts the Café of the Week first', () {
+      final out = CafeService.recommend(cafes: cafes, filters: const {}, query: '', now: now, location: me, cafeOfWeekId: 'far-5');
+      expect(ids(out).first, 'far-5');
+      expect(ids(out)[1], 'near-unrated');
     });
   });
 }

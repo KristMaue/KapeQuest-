@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/providers.dart';
@@ -27,6 +28,30 @@ class AmenityFilters extends Notifier<Set<AmenityFilter>> {
 
 final amenityFiltersProvider = NotifierProvider<AmenityFilters, Set<AmenityFilter>>(AmenityFilters.new);
 
+/// Order of the Explore feed.
+enum CafeSort {
+  /// Café of the Week, then this week's ranking, then nearest.
+  recommended('Recommended', Icons.auto_awesome_outlined),
+
+  /// Highest average stars first; more reviews win ties; unrated last.
+  rating('Top rated', Icons.star_rounded),
+
+  /// Nearest first (needs location).
+  distance('Nearest', Icons.near_me_outlined);
+
+  const CafeSort(this.label, this.icon);
+  final String label;
+  final IconData icon;
+}
+
+class ExploreSort extends Notifier<CafeSort> {
+  @override
+  CafeSort build() => CafeSort.recommended;
+  void set(CafeSort s) => state = s;
+}
+
+final exploreSortProvider = NotifierProvider<ExploreSort, CafeSort>(ExploreSort.new);
+
 class SearchQuery extends Notifier<String> {
   @override
   String build() => '';
@@ -52,7 +77,8 @@ abstract final class CafeService {
   /// 1. the current Café of the Week;
   /// 2. cafés ranked on this week's leaderboard, by rank;
   /// 3. everything else matching the filters, nearest first (then by name).
-  /// Filters and search always apply.
+  /// Filters and search always apply. [sort] other than recommended replaces
+  /// this order (see [CafeSort]).
   static List<CafeView> recommend({
     required List<Cafe> cafes,
     required Set<AmenityFilter> filters,
@@ -61,6 +87,7 @@ abstract final class CafeService {
     UserLocation? location,
     String? cafeOfWeekId,
     List<LeaderboardEntry> weeklyTop = const [],
+    CafeSort sort = CafeSort.recommended,
   }) {
     final rankById = {for (var i = 0; i < weeklyTop.length; i++) weeklyTop[i].cafeId: (i + 1, weeklyTop[i].points)};
     final views = [
@@ -74,17 +101,39 @@ abstract final class CafeService {
             weeklyPoints: rankById[c.id]?.$2,
           ),
     ];
-    int tier(CafeView v) => v.isCafeOfWeek ? 0 : (v.weeklyRank != null ? 1 : 2);
-    views.sort((a, b) {
-      final t = tier(a).compareTo(tier(b));
-      if (t != 0) return t;
-      if (tier(a) == 1) return a.weeklyRank!.compareTo(b.weeklyRank!);
+    int nearestThenName(CafeView a, CafeView b) {
       final da = a.distanceM, db = b.distanceM;
       if (da != null && db != null && da != db) return da.compareTo(db);
       if (da != null && db == null) return -1;
       if (da == null && db != null) return 1;
       return a.cafe.name.compareTo(b.cafe.name);
-    });
+    }
+
+    switch (sort) {
+      case CafeSort.rating:
+        views.sort((a, b) {
+          final ra = a.cafe.rating, rb = b.cafe.rating;
+          if (ra != null && rb == null) return -1;
+          if (ra == null && rb != null) return 1;
+          if (ra != null && rb != null) {
+            final byAvg = rb.average.compareTo(ra.average);
+            if (byAvg != 0) return byAvg;
+            final byCount = rb.count.compareTo(ra.count);
+            if (byCount != 0) return byCount;
+          }
+          return nearestThenName(a, b);
+        });
+      case CafeSort.distance:
+        views.sort(nearestThenName);
+      case CafeSort.recommended:
+        int tier(CafeView v) => v.isCafeOfWeek ? 0 : (v.weeklyRank != null ? 1 : 2);
+        views.sort((a, b) {
+          final t = tier(a).compareTo(tier(b));
+          if (t != 0) return t;
+          if (tier(a) == 1) return a.weeklyRank!.compareTo(b.weeklyRank!);
+          return nearestThenName(a, b);
+        });
+    }
     return views;
   }
 
@@ -115,7 +164,9 @@ final exploreFeedProvider = Provider<AsyncValue<List<CafeView>>>((ref) {
   final location = ref.watch(userLocationProvider).value;
   final cotw = ref.watch(cafeOfWeekProvider).value;
   final top = ref.watch(leaderboardProvider).value ?? const <LeaderboardEntry>[];
+  final sort = ref.watch(exploreSortProvider);
   return cafes.whenData((list) => CafeService.recommend(
+        sort: sort,
         cafes: list,
         filters: filters,
         query: query,

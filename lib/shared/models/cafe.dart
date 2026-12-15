@@ -18,13 +18,14 @@ enum Amenity {
   static Amenity? parse(Object? v) => Amenity.values.where((a) => a.name == v).firstOrNull;
 }
 
-/// The five filter chips on Explore and Map.
+/// The filter chips on Explore and Map.
 enum AmenityFilter {
   wifi('Wi-Fi', Icons.wifi_rounded),
   quiet('Quiet', Icons.volume_off_outlined),
   openNow('Open Now', Icons.schedule_rounded),
   open24('24/7', Icons.nightlight_outlined),
-  outlets('Outlets', Icons.power_outlined);
+  outlets('Outlets', Icons.power_outlined),
+  topRated('4★ & up', Icons.star_rounded);
 
   const AmenityFilter(this.label, this.icon);
   final String label;
@@ -206,6 +207,7 @@ class Cafe {
         AmenityFilter.outlets => hasAmenity(Amenity.outlets),
         AmenityFilter.open24 => is24h,
         AmenityFilter.openNow => isOpenAt(now),
+        AmenityFilter.topRated => (rating?.average ?? 0) >= 4,
       });
 
   bool hasAll(Set<AmenityFilter> filters) => matches(filters, DateTime.now());

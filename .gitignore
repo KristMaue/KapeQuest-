@@ -55,6 +55,14 @@ functions/.env.local
 functions/.env.*.local
 *.local
 
+# Firebase app settings files (the build reads lib/firebase_options.dart)
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+
+# Service account keys: never commit
+*-firebase-adminsdk-*.json
+service-account*.json
+
 # Firebase emulator / debug output
 firebase-debug.log*
 firestore-debug.log*

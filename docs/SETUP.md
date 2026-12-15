@@ -14,7 +14,7 @@ This guide covers everything the app needs that can't live in source control: th
 | Map tab | Works, using free OpenStreetMap tiles | Nothing (section 5 covers launch) |
 | Google Sign-In | Shows an error until configured | Section 6 |
 | Sign in with Apple | iOS only. Needs an Apple Developer account. | Section 6 |
-| Push notifications (FCM) | Off in the emulator. The in-app inbox (bell icon) still works. | Real project, and on iOS an APNs key (section 7) |
+| Push notifications (FCM) | Off with a `demo-` project. The in-app inbox (bell icon) still works. | A real project, even with the emulators (section 7), and on iOS an APNs key |
 | App Check | Debug provider in debug builds. Enforcement is off. | Section 8 |
 
 The seeded cafés are fictional, carry `isSample: true`, and show a **Sample** tag in the app. Before launch, replace them with verified cafés (Admin → Cafés, or CSV import) and seed with `--no-sample-cafes`.
@@ -89,7 +89,7 @@ Without the Blaze plan, the emulators on your PC are the backend. [Tailscale](ht
    ```bash
    FUNCTIONS_DISCOVERY_TIMEOUT=90 firebase emulators:start --import=./emulator-data --export-on-exit
    ```
-   The first time, `emulator-data/` doesn't exist yet, so `--import` fails. Start with `FUNCTIONS_DISCOVERY_TIMEOUT=90 firebase emulators:start --export-on-exit=./emulator-data`, seed the data, then stop with Ctrl+C to save it. Use the full command from then on.
+   The first time, `emulator-data/` doesn't exist yet, so `--import` fails. Start with `FUNCTIONS_DISCOVERY_TIMEOUT=90 firebase emulators:start --export-on-exit=./emulator-data`, seed the data, then stop with Ctrl+C to save it. Use the full command from then on. For real push notifications with the emulators, see section 7.
 6. Run on a connected phone with `flutter run --dart-define-from-file=env/dev.json`, or build an APK for testers with `flutter build apk --debug --dart-define-from-file=env/dev.json`. Use a **debug** build: release builds block the plain-HTTP connections the emulators use.
 
 To check the connection, open `http://<tailscale-ip>:9099` in the phone's browser with Tailscale on. It should answer with a short JSON message from the Auth emulator.
@@ -168,6 +168,22 @@ Without `MAPTILER_KEY`, the map falls back to OpenStreetMap's own tile servers. 
 ## 7. Push notifications
 
 - **Android:** works once the app uses a real project. Android 13+ asks for notification permission in context, after the first check-in or quest, not at launch.
+
+### Real push while everything else runs on the emulators (free, no card)
+
+FCM is free on the Spark plan, so pushes can work before you deploy anything. The app gets a real FCM token from the project in `lib/firebase_options.dart`. The Functions emulator sends through real FCM with a service account key, while Auth, Firestore, Storage and Functions stay on your machine.
+
+1. `.firebaserc` and `lib/firebase_options.dart` must name the real project (here `kapequest`). With a `demo-` project id the app turns push off.
+2. In Firebase → Project settings → Service accounts, click **Generate new private key**. Keep the file **outside** this repository; it is a password to your project.
+3. Start the emulators with the key and the project's storage bucket:
+   ```bash
+   export GOOGLE_APPLICATION_CREDENTIALS="C:/path/outside/repo/kapequest-firebase-adminsdk-xxxx.json"
+   export STORAGE_BUCKET_URL=kapequest.firebasestorage.app
+   FUNCTIONS_DISCOVERY_TIMEOUT=90 firebase emulators:start --project kapequest --import=./emulator-data --export-on-exit=./emulator-data
+   ```
+   Without the key, everything works except push. `STORAGE_BUCKET_URL` makes the Functions emulator use the same bucket as the app, since the CLI can't look it up unless you run `firebase login`.
+
+The CLI warns that services without an emulator (Realtime Database, Pub/Sub, Hosting) would reach the real project. KapeQuest's functions don't use them. Set `GOOGLE_APPLICATION_CREDENTIALS` only in the terminal that runs the emulators, never system-wide, so the seed and admin scripts can't reach the real project by accident.
 - **iOS:** in Xcode, add the *Push Notifications* capability and *Background Modes → Remote notifications*. `Info.plist` already declares `remote-notification`. Upload an APNs authentication key in Firebase → Project settings → Cloud Messaging.
 
 Each user's notification categories (new quests, winner, vote reminder, rewards) are stored in `users/{uid}.notifPrefs`. Cloud Functions check these preferences before sending.

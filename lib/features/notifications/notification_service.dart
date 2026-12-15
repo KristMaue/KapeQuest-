@@ -9,8 +9,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/routing/routes.dart';
 import '../../core/services/app_keys.dart';
-import '../../core/services/firebase_bootstrap.dart';
 import '../../core/services/providers.dart';
+import '../../firebase_options.dart';
 import '../../shared/models/community.dart';
 import '../authentication/application/auth_providers.dart';
 
@@ -24,7 +24,9 @@ class NotificationService {
   final FirebaseFirestore _db;
   final SharedPreferences _prefs;
 
-  /// False on the emulator suite, which has no FCM.
+  /// False with the placeholder "demo-" project, which can't get FCM tokens.
+  /// A real project gets tokens even while the other services use the
+  /// emulators, and the Functions emulator sends through real FCM.
   final bool pushAvailable;
 
   static const _askedKey = 'notif_permission_asked_v1';
@@ -128,7 +130,8 @@ class NotificationService {
 final notificationServiceProvider = Provider<NotificationService>((ref) => NotificationService(
       ref.watch(firestoreProvider),
       ref.watch(sharedPreferencesProvider),
-      pushAvailable: ref.watch(bootstrapResultProvider).status == BackendStatus.production,
+      pushAvailable: ref.watch(bootstrapResultProvider).isReady &&
+          !DefaultFirebaseOptions.currentPlatform.projectId.startsWith('demo-'),
     ));
 
 /// In-app inbox, newest first.

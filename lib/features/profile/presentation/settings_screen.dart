@@ -216,7 +216,7 @@ class _NotificationsCardState extends ConsumerState<_NotificationsCard> {
           const Padding(
             padding: EdgeInsets.all(Space.md),
             child: InlineNotice.info(
-              message: 'Push notifications need a real Firebase project (not the emulator). Your in-app inbox still works.',
+              message: 'Push notifications need a real Firebase project. Your in-app inbox still works.',
             ),
           )
         else if (_systemOn == false)

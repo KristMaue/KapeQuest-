@@ -21,6 +21,12 @@
 // "what I ordered" shots, not pictures of the cafés. To give each photo a
 // quest it fits, the script sets those cafés' activeQuestId; the Monday
 // rotation picks new quests as usual.
+//
+// So the app has a Café of the Week to show, the script also adds demo
+// ballots for last week (lastWeek below) and closes and announces that week
+// with the real closeWeek and announceWeek. It never replaces a real result:
+// if last week already has one, this step is skipped. Results it adds are
+// flagged isDemo and removed with --remove.
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -103,6 +109,16 @@ const QUEST_FOR = {
   9: "df02", // A drink you have never ordered before
 };
 
+/** Last week's demo ballots: indexes into CAFES, favourite first. */
+const LAST_WEEK = {
+  Bloom: [3, 8, 4],
+  Stella: [1, 2, 0],
+  Flora: [3, 7, 9],
+  Musa: [6, 1, 5],
+  Tecna: [9, 3, 8],
+  Aisha: [8, 3, 7],
+};
+
 const { initializeApp } = require("firebase-admin/app");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { getStorage } = require("firebase-admin/storage");
@@ -176,6 +192,42 @@ async function questPhoto(user, cafeId, g, file) {
   return true;
 }
 
+/**
+ * Fills last week's leaderboard with the demo ballots, then closes and
+ * announces it with the Cloud Functions' own code (built into lib/).
+ */
+async function lastWeekWinner(name, photo) {
+  const { ballotDelta } = require("../lib/shared/scoring.js");
+  const { previousWeekId } = require("../lib/shared/time.js");
+  const { closeWeek, announceWeek } = require("../lib/votes.js");
+  const week = previousWeekId(new Date());
+  if ((await db.doc(`weeklyResults/${week}`).get()).exists) {
+    console.log(`${week} already has a Café of the Week, so no demo result was added.`);
+    return;
+  }
+  const board = db.doc(`leaderboard/${week}`);
+  const totals = new Map();
+  for (const ranks of Object.values(LAST_WEEK)) {
+    for (const [cafeId, d] of ballotDelta(null, ranks.map((i) => CAFES[i]))) {
+      const t = totals.get(cafeId) ?? { points: 0, voters: 0 };
+      totals.set(cafeId, { points: t.points + d.points, voters: t.voters + d.voters });
+    }
+  }
+  const batch = db.batch();
+  for (const [cafeId, t] of totals) {
+    batch.set(board.collection("cafes").doc(cafeId), {
+      cafeId, points: t.points, voterCount: t.voters, cafeName: name.get(cafeId), cafePhoto: photo.get(cafeId),
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+  }
+  batch.set(board, { weekId: week, status: "open", ballotCount: Object.keys(LAST_WEEK).length, isDemo: true });
+  await batch.commit();
+  await closeWeek(week);
+  const result = await announceWeek(week);
+  await db.doc(`weeklyResults/${week}`).update({ isDemo: true });
+  console.log(`Café of the Week for ${week}: ${result.winnerName} (${result.winnerPoints} points from ${result.winnerVoters} explorers).`);
+}
+
 async function add() {
   const cafeDocs = await db.getAll(...CAFES.map((id) => db.doc(`cafes/${id}`)));
   const missing = cafeDocs.filter((d) => !d.exists || d.get("isActive") !== true || !d.get("geo")).map((d) => d.id);
@@ -186,6 +238,7 @@ async function add() {
   }
   const geo = new Map(cafeDocs.map((d) => [d.id, d.get("geo")]));
   const name = new Map(cafeDocs.map((d) => [d.id, d.get("name")]));
+  const photo = new Map(cafeDocs.map((d) => [d.id, (d.get("photos") ?? [])[0] ?? null]));
   let pick = 0;
   let votingClosed = false;
 
@@ -228,11 +281,20 @@ async function add() {
     }
     console.log(`✓ ${person.name}: ${person.visits.length} check-ins and reviews${photos ? `, ${photos} quest photo${photos > 1 ? "s" : ""}` : ""}${votingClosed ? "" : `, ballot ${ranked.map((id) => name.get(id)).join(" > ")}`}`);
   }
+  await lastWeekWinner(name, photo);
   console.log(`\n${PEOPLE.length} demo explorers ready. Sign in as any of them with password ${DEMO_PASSWORD}.`);
 }
 
 async function remove() {
   const { ballotDelta } = require("../lib/shared/scoring.js");
+  // Demo Café of the Week results, and the leaderboards they were ranked from.
+  const results = await db.collection("weeklyResults").where("isDemo", "==", true).get();
+  for (const r of results.docs) {
+    await db.recursiveDelete(db.doc(`leaderboard/${r.id}`));
+    await r.ref.delete();
+    console.log(`✓ removed the demo Café of the Week for ${r.id}`);
+  }
+
   const demo = await db.collection("users").where("isDemo", "==", true).get();
   if (demo.empty) return console.log("No demo accounts to remove.");
 

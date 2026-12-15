@@ -85,6 +85,8 @@ They check in, review and vote through the real Cloud Functions, so XP, stamps, 
 
 They also complete the weekly quest at each of the ten demo cafés with a public photo, so the galleries and community covers have pictures. The photos in `functions/data/demo-photos/` are CC0 drink photos from Wikimedia Commons (sources in `CREDITS.md` there): generic "what I ordered" shots, not pictures of the cafés. So that each photo fits its quest, the script sets those cafés' `activeQuestId` (for example "Order something iced" for the iced latte). The Monday rotation then picks new quests as usual. Removing the demo accounts deletes their photos too.
 
+So the home banner and the Hall of Fame have a Café of the Week, the script also adds demo ballots for last week, then closes and announces that week with the same code as the scheduled jobs. This week's voting stays open. It never replaces a real result: if last week already has one, it skips this step. `--remove` deletes the demo result.
+
 **Testing GPS check-in on an emulator:** set the emulator's location to a café's coordinates (Extended controls → Location). The Android emulator's simulated location is normally not flagged as mocked. A phone running a mock-location app is flagged, and the server rejects the check-in, as the SDD requires.
 
 ### Use the emulators from anywhere with Tailscale (free, no card)

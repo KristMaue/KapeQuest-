@@ -1,0 +1,79 @@
+id,name,is24h,hours,source,checked
+osm-n12625187101,Don Macchiatos,false,mon=10:00-22:00;tue=10:00-22:00;wed=10:00-22:00;thu=10:00-22:00;fri=10:00-22:00;sat=10:00-22:00;sun=10:00-22:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n12430338136,Uncle Brew,true,,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-r19649963,Starbucks,false,mon=07:00-00:30;tue=07:00-00:30;wed=07:00-00:30;thu=07:00-00:30;fri=07:00-00:30;sat=07:00-00:30;sun=07:00-00:30,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n13722504976,Aicha ice cream & tea,false,mon=09:00-21:00;tue=09:00-21:00;wed=09:00-21:00;thu=09:00-21:00;fri=09:00-21:00;sat=09:00-21:00;sun=09:00-21:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n8695461391,Regul's Bistro,false,mon=17:00-22:00;tue=17:00-22:00;wed=17:00-22:00;thu=17:00-22:00;fri=17:00-22:00;sat=17:00-22:00;sun=17:00-22:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n14064655263,Pickup Coffee,false,mon=09:00-21:00;tue=09:00-21:00;wed=09:00-21:00;thu=09:00-21:00;fri=09:00-21:00;sat=09:00-21:00;sun=09:00-21:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n7217834785,Beau tea Laboba Torycafe,false,mon=09:00-19:00;tue=09:00-19:00;wed=09:00-19:00;thu=09:00-19:00;fri=09:00-19:00;sat=09:00-19:00;sun=09:00-19:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-w1278369809,Good Habits Coffee,false,mon=07:30-23:30;tue=07:30-23:30;wed=07:30-23:30;thu=07:30-23:30;fri=07:30-23:30;sat=07:30-23:30;sun=07:30-23:30,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n11620141930,Alfrancs Café,false,mon=08:00-20:00;tue=08:00-20:00;wed=08:00-20:00;thu=08:00-20:00;fri=08:00-20:00;sat=08:00-20:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n10897951744,Daily by Bo's Coffee,false,mon=07:00-20:00;tue=07:00-20:00;wed=07:00-20:00;thu=07:00-20:00;fri=07:00-20:00;sat=07:00-20:00;sun=07:00-20:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-w1548124240,Bo's Coffee,false,mon=07:00-23:00;tue=07:00-23:00;wed=07:00-23:00;thu=07:00-23:00;fri=07:00-23:00;sat=07:00-23:00;sun=07:00-23:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n1546796388,Starbucks,false,mon=06:00-02:00;tue=06:00-02:00;wed=06:00-02:00;thu=06:00-02:00;fri=06:00-02:00;sat=07:00-00:30;sun=07:00-00:30,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n2897367772,The Coffee Bean & Tea Leaf,false,mon=09:00-21:00;tue=09:00-21:00;wed=09:00-21:00;thu=09:00-21:00;fri=09:00-21:00;sat=09:00-21:00;sun=09:00-21:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n12876597901,Pickup coffee,false,mon=06:00-23:00;tue=06:00-23:00;wed=06:00-23:00;thu=06:00-23:00;fri=06:00-23:00;sat=06:00-23:00;sun=06:00-23:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n2843721724,Bo's Coffee,true,,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n3779254303,Mmm Cafe,false,mon=10:00-21:00;tue=10:00-21:00;wed=10:00-21:00;thu=10:00-21:00;fri=10:00-21:00;sat=10:00-21:00;sun=10:00-21:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n8700083814,Starbucks,false,mon=06:00-02:00;tue=06:00-02:00;wed=06:00-02:00;thu=06:00-02:00;fri=06:00-02:00;sat=07:00-00:30;sun=07:00-00:30,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n8699888662,The Good Cup,false,mon=08:00-18:00;tue=08:00-18:00;wed=08:00-18:00;thu=08:00-18:00;fri=08:00-18:00;sat=08:00-18:00;sun=08:00-18:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n1541910049,Bo's Coffee,true,,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n9780879231,Workplace Café,true,,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n4952355972,Red's Cafe,false,mon=07:00-02:00;tue=07:00-02:00;wed=07:00-02:00;thu=07:00-02:00;fri=07:00-02:00;sat=07:00-02:00;sun=07:00-02:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n5028256321,Cardinal Coffea,false,mon=08:00-18:00;tue=08:00-18:00;wed=08:00-18:00;thu=08:00-18:00;fri=08:00-18:00;sat=08:00-18:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n3140263981,Bo's Coffee,false,mon=07:00-24:00;tue=07:00-24:00;wed=07:00-24:00;thu=07:00-24:00;fri=07:00-24:00;sat=07:00-24:00;sun=07:00-24:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n2870520206,Bo's Coffee,false,mon=07:00-22:00;tue=07:00-22:00;wed=07:00-22:00;thu=07:00-22:00;fri=07:00-22:00;sat=07:00-22:00;sun=07:00-22:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n5656645890,Cafe Sampaguita,false,mon=09:00-20:00;tue=09:00-20:00;wed=09:00-20:00;thu=09:00-20:00;fri=09:00-20:00;sat=09:00-20:00;sun=09:00-20:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n6535020087,Figaro,false,mon=06:30-20:30;tue=06:30-20:30;wed=06:30-20:30;thu=06:30-20:30;fri=06:30-20:30;sat=06:30-20:30;sun=06:30-20:30,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n11825094312,Everyday Coffee and Tea,false,mon=08:00-22:00;tue=08:00-22:00;wed=08:00-22:00;thu=08:00-22:00;fri=08:00-22:00;sat=08:00-22:00;sun=08:00-22:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n8354152644,Chef Joshua's Kitchen,false,mon=10:00-19:00;tue=10:00-19:00;wed=10:00-19:00;thu=10:00-19:00;fri=10:00-19:00;sat=10:00-19:00;sun=10:00-18:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n2624182623,Brown Cup,false,mon=07:00-22:30;tue=07:00-22:30;wed=07:00-22:30;thu=07:00-22:30;fri=07:00-22:30;sat=07:00-22:30;sun=07:00-22:30,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n4937125263,Cafe Talk Library,false,mon=07:30-22:00;tue=07:30-22:00;wed=07:30-22:00;thu=07:30-22:00;fri=07:30-22:00;sat=07:30-23:00;sun=07:30-23:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n13363003422,Bo's Coffee,false,mon=07:00-19:00;tue=07:00-19:00;wed=07:00-19:00;thu=07:00-19:00;fri=07:00-19:00;sat=07:00-19:00;sun=08:00-19:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n13800364694,LK Bakery,false,mon=06:00-19:00;tue=06:00-19:00;wed=06:00-19:00;thu=06:00-19:00;fri=06:00-19:00;sat=06:00-19:00;sun=06:00-19:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n3146787029,Espresso Bay,false,mon=08:00-21:00;tue=08:00-21:00;wed=08:00-21:00;thu=08:00-22:00;fri=08:00-22:00;sat=08:00-22:00;sun=10:00-18:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n3779251962,Starbucks,false,mon=06:00-02:00;tue=06:00-02:00;wed=06:00-02:00;thu=06:00-02:00;fri=06:00-02:00;sat=06:00-02:00;sun=06:00-02:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n9784492288,10 D.C. (10 Dove Street Confectionery),false,mon=10:00-22:00;tue=10:00-22:00;wed=10:00-22:00;thu=10:00-22:00;fri=10:00-23:00;sat=10:00-23:00;sun=10:00-23:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n10936621814,Country Basket,false,mon=07:00-19:00;tue=07:00-19:00;wed=07:00-19:00;thu=07:00-19:00;fri=07:00-21:00;sat=07:00-21:00;sun=07:00-19:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n13823968492,Sip Café,false,mon=07:00-20:30;tue=07:00-20:30;wed=07:00-20:30;thu=07:00-20:30;fri=07:00-03:00;sat=07:00-03:00;sun=07:00-22:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n9857907142,Dulce Fairy Café,false,mon=08:00-19:00;tue=08:00-19:00;wed=08:00-19:00;thu=08:00-19:00;fri=08:00-19:00;sat=08:00-19:00;sun=08:00-19:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n4789373283,Tykes Cafe,false,mon=08:00-17:00;tue=08:00-17:00;wed=08:00-17:00;thu=08:00-17:00;fri=08:00-17:00;sat=08:00-17:00;sun=08:00-17:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n13358477202,Punched Coffee,false,mon=07:00-20:00;tue=07:00-20:00;wed=07:00-20:00;thu=07:00-20:00;fri=07:00-20:00;sat=07:00-20:00;sun=07:00-20:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n13866856658,Brew Republique,false,mon=07:00-19:00;tue=07:00-19:00;wed=07:00-19:00;thu=07:00-19:00;fri=07:00-19:00;sat=07:00-19:00;sun=07:00-19:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n13362916701,Fun Bakery Studio,false,mon=06:30-23:00;tue=06:30-23:00;wed=06:30-23:00;thu=06:30-23:00;fri=06:30-23:00;sat=06:30-23:00;sun=06:30-23:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n10774634667,Buzza,false,mon=11:00-19:00;tue=11:00-19:00;wed=11:00-19:00;thu=11:00-19:00;fri=11:00-19:00;sat=11:00-19:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n12468646901,Mony,false,mon=11:00-21:00;tue=11:00-21:00;wed=11:00-21:00;thu=11:00-21:00;fri=11:00-22:00;sat=11:00-22:00;sun=11:00-22:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n11770107142,The Brown Cup,false,mon=00:00-24:00;tue=00:00-24:00;wed=00:00-24:00;thu=00:00-24:00;fri=00:00-24:00;sat=00:00-21:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n10811158699,C.Brew,false,mon=09:00-19:00;tue=09:00-19:00;wed=09:00-19:00;thu=09:00-19:00;fri=09:00-19:00;sat=10:00-20:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n10777015240,Misfits,false,mon=10:00-22:30;tue=10:00-22:30;wed=10:00-22:30;thu=10:00-22:30;fri=10:00-22:30;sat=10:00-22:30;sun=12:00-20:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n2903985189,Starbucks,false,mon=06:00-02:00;tue=06:00-02:00;wed=06:00-02:00;thu=06:00-02:00;fri=06:00-02:00;sat=06:00-24:00;sun=06:00-24:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n11813023067,Capu Coffee,false,mon=08:00-21:00;tue=08:00-21:00;wed=08:00-21:00;thu=08:00-21:00;fri=08:00-21:00;sat=08:00-21:00;sun=08:00-21:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n11824523354,Dreamers Coffee @ 37,false,mon=08:00-21:00;tue=11:00-20:00;wed=08:00-21:00;thu=11:00-20:00;fri=08:00-21:00;sat=08:00-21:00;sun=08:00-21:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n10786513220,Molave Kaffee & Bistro,false,mon=16:00-24:00;tue=16:00-24:00;wed=16:00-24:00;thu=16:00-24:00;fri=16:00-24:00;sat=16:00-24:00;sun=16:00-24:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n1202733468,Bean Date,false,mon=09:00-21:30;tue=09:00-21:30;wed=09:00-21:30;thu=09:00-21:30;fri=09:00-21:30;sat=09:00-21:30;sun=09:00-21:30,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n10949076697,Starbucks,false,mon=10:00-21:00;tue=10:00-21:00;wed=10:00-21:00;thu=10:00-21:00;fri=10:00-21:00;sat=10:00-22:00;sun=10:00-22:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n3557450856,Figaro,false,mon=10:00-21:00;tue=10:00-21:00;wed=10:00-21:00;thu=10:00-21:00;fri=10:00-21:00;sat=10:00-21:00;sun=10:00-21:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n5789580453,Seattle's Best Coffee,false,mon=09:00-21:00;tue=09:00-21:00;wed=09:00-21:00;thu=09:00-21:00;fri=09:00-22:00;sat=09:00-22:00;sun=09:00-21:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n2843711872,Bo's Coffee,false,mon=11:00-21:00;tue=11:00-21:00;wed=11:00-21:00;thu=11:00-21:00;fri=11:00-21:00;sat=10:00-22:00;sun=10:00-22:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n355114491,Starbucks,false,mon=07:00-22:30;tue=07:00-22:30;wed=07:00-22:30;thu=07:00-22:30;fri=07:00-23:00;sat=07:00-23:00;sun=07:00-22:30,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n5458086705,Starbucks,false,mon=07:00-22:30;tue=07:00-22:30;wed=07:00-22:30;thu=07:00-22:30;fri=07:00-23:00;sat=07:00-23:00;sun=07:00-22:30,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n355114239,Coffee Bean & Tea Leaf,false,mon=08:00-21:00;tue=08:00-21:00;wed=08:00-21:00;thu=08:00-21:00;fri=08:00-21:00;sat=08:00-22:00;sun=08:00-22:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n5479219903,The Coffee Bean & Tea Leaf,false,mon=09:00-23:00;tue=09:00-23:00;wed=09:00-23:00;thu=09:00-23:00;fri=09:00-23:00;sat=09:00-23:00;sun=09:00-23:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n4724157790,Tablea Chocolate Café,false,mon=08:00-20:00;tue=08:00-20:00;wed=08:00-20:00;thu=08:00-20:00;fri=08:00-20:00;sat=08:00-20:00;sun=08:00-20:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n13992874160,Clubhaus,false,mon=10:30-21:00;tue=10:30-21:00;wed=10:30-21:00;thu=10:30-21:00;fri=10:30-21:00;sat=10:30-21:00;sun=10:30-21:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n3575772150,Coffee Dream,false,mon=10:00-21:00;tue=10:00-21:00;wed=10:00-21:00;thu=10:00-21:00;fri=10:00-21:00;sat=10:00-21:00;sun=10:00-21:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n13992874194,UCC Mentore,false,mon=07:00-22:00;tue=07:00-22:00;wed=07:00-22:00;thu=07:00-22:00;fri=07:00-22:00;sat=07:00-22:00;sun=07:00-22:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n3832686601,Tamp Cafe,false,mon=07:30-22:00;tue=07:30-22:00;wed=07:30-22:00;thu=07:30-22:00;fri=07:30-22:00;sat=07:30-22:00;sun=07:30-22:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n978232162,Cafe Laguna,false,mon=11:00-21:00;tue=11:00-21:00;wed=11:00-21:00;thu=11:00-21:00;fri=11:00-22:00;sat=11:00-22:00;sun=10:00-22:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n7377623587,Coffee Bay,true,,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n3815660477,Beanleaf,true,,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n12634944480,Coffee Bear,true,,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n12635024938,A Little Tea,false,mon=10:00-20:00;tue=10:00-20:00;wed=10:00-20:00;thu=10:00-19:00;fri=10:00-21:00;sat=10:00-21:00;sun=10:00-17:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n4599131489,Starbucks,false,mon=07:00-24:00;tue=07:00-24:00;wed=07:00-24:00;thu=07:00-01:00;fri=07:00-01:00;sat=07:00-24:00;sun=07:00-24:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n6429602785,Abaca Baking Company,false,mon=07:00-20:00;tue=07:00-20:00;wed=07:00-20:00;thu=07:00-20:00;fri=07:00-20:00;sat=07:00-20:00;sun=07:00-20:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n12635028906,Starbucks,false,mon=08:00-24:00;tue=08:00-24:00;wed=08:00-24:00;thu=08:00-24:00;fri=08:00-24:00;sat=08:00-24:00;sun=08:00-24:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n13067924666,Zus Coffee,false,mon=10:00-21:00;tue=10:00-21:00;wed=10:00-21:00;thu=10:00-21:00;fri=10:00-22:00;sat=10:00-22:00;sun=10:00-21:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n13240163222,Common Ground,false,mon=10:00-22:00;tue=10:00-22:00;wed=10:00-22:00;thu=10:00-22:00;fri=10:00-22:00;sat=10:00-22:00;sun=10:00-22:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n13240177789,Workplace Cafe,true,,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n13240167755,Bo's Coffee,false,mon=07:00-24:00;tue=07:00-24:00;wed=07:00-24:00;thu=07:00-24:00;fri=07:00-24:00;sat=07:00-24:00;sun=07:00-24:00,Google Maps listing via coffeeshopcebu.com,2026-10-06
+osm-n3929955003,Abaceria Cafe & Deli,false,mon=10:00-20:00;tue=10:00-20:00;wed=10:00-20:00;thu=10:00-20:00;fri=10:00-20:00;sat=10:00-20:00;sun=10:00-19:00,Google Maps listing via coffeeshopcebu.com,2026-10-06

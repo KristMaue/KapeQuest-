@@ -19,6 +19,11 @@
 //      same format, see data/README.md). Imports only that file:
 //        node functions/scripts/osm-cafes.mjs import --emulator --extra
 //
+//   4. Opening hours from café listings (data/cebu-cafes-hours.csv). Fills
+//      only cafés that have no hours yet; hours already set are kept:
+//        node functions/scripts/osm-cafes.mjs hours --emulator
+//      The import step also uses this file for rows with no OSM hours.
+//
 // Data © OpenStreetMap contributors, available under the Open Database License
 // (https://www.openstreetmap.org/copyright). Keep that credit wherever the
 // data is shown.
@@ -32,6 +37,17 @@ const { parseCsv, parseHours, toCsv } = require("../lib/shared/csv.js");
 
 const csvPath = fileURLToPath(new URL("../data/cebu-cafes-osm.csv", import.meta.url));
 const extraCsvPath = fileURLToPath(new URL("../data/cebu-cafes-extra.csv", import.meta.url));
+const hoursCsvPath = fileURLToPath(new URL("../data/cebu-cafes-hours.csv", import.meta.url));
+
+// Listing hours by café id: { is24h, hours }.
+function readListingHours() {
+  const [header, ...rows] = parseCsv(readFileSync(hoursCsvPath, "utf8"));
+  const col = Object.fromEntries(header.map((h, i) => [h.trim(), i]));
+  return new Map(rows.map((r) => [
+    r[col.id].trim(),
+    { is24h: r[col.is24h].trim() === "true", hours: parseHours(r[col.hours].trim()) ?? {} },
+  ]));
+}
 const HEADER = [
   "id", "name", "description", "address", "lat", "lng", "amenities", "is24h", "hours",
   "verified", "isActive", "checkInRadiusM", "photoUrl",
@@ -238,6 +254,7 @@ async function importCafes(args) {
   const week = weekId(new Date());
 
   const existing = new Set((await db.collection("cafes").select().get()).docs.map((d) => d.id));
+  const listing = readListingHours();
   const writer = db.bulkWriter();
   let added = 0;
   rows.forEach((r, i) => {
@@ -262,6 +279,7 @@ async function importCafes(args) {
       source: extra ? "listing" : "openstreetmap",
       updatedAt: FieldValue.serverTimestamp(),
     };
+    if (!data.is24h && !Object.keys(data.hours).length && listing.has(id)) Object.assign(data, listing.get(id));
     if (!existing.has(id)) {
       // New café: give it a quest for this week, as the seed does.
       const quest = pool[(i * 7) % pool.length];
@@ -290,12 +308,35 @@ async function importCafes(args) {
 
 // -------------------------------------------------------------- main
 
+// Fills in listing hours, only for cafés that have none yet.
+async function importHours(args) {
+  if (!args.has("--emulator")) throw new Error("Pass --emulator. On a real project, add hours in the admin screen.");
+  process.env.FIRESTORE_EMULATOR_HOST ??= "127.0.0.1:8080";
+  const projectId = JSON.parse(readFileSync(new URL("../../.firebaserc", import.meta.url))).projects.default;
+  const { initializeApp } = require("firebase-admin/app");
+  const { getFirestore, FieldValue } = require("firebase-admin/firestore");
+  initializeApp({ projectId });
+  const db = getFirestore();
+
+  let filled = 0, kept = 0, missing = 0;
+  for (const [id, h] of readListingHours()) {
+    const snap = await db.collection("cafes").doc(id).get();
+    if (!snap.exists) { missing++; continue; }
+    const d = snap.data();
+    if (d.is24h || Object.keys(d.hours ?? {}).length) { kept++; continue; }
+    await snap.ref.update({ ...h, updatedAt: FieldValue.serverTimestamp() });
+    filled++;
+  }
+  console.log(`Filled hours for ${filled} cafés (${kept} already had hours, ${missing} not in ${projectId}).`);
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [command, ...rest] = process.argv.slice(2);
   if (command === "fetch") await fetchCafes();
   else if (command === "import") await importCafes(new Set(rest));
+  else if (command === "hours") await importHours(new Set(rest));
   else {
-    console.error("Usage: osm-cafes.mjs fetch | import --emulator [--hide-samples] [--extra]");
+    console.error("Usage: osm-cafes.mjs fetch | import --emulator [--hide-samples] [--extra] | hours --emulator");
     process.exit(1);
   }
 }

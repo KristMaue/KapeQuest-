@@ -9,6 +9,7 @@
     "build": "tsc",
     "build:watch": "tsc --watch",
     "test": "vitest run",
+    "test:emulator": "vitest run --config vitest.emulator.config.mts",
     "serve": "npm run build && firebase emulators:start",
     "seed": "node scripts/seed.mjs",
     "grant-admin": "node scripts/grant-admin.mjs",

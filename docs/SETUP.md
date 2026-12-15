@@ -218,7 +218,7 @@ Each user's notification categories (new quests, winner, vote reminder, rewards)
 - Replace the sample cafés with verified ones and set `verified: true` after an on-site visit.
 - Create the Android release (upload) key. Without it, release builds are signed with the debug key, which the Play Store rejects. See below.
 - Change `applicationId` and the iOS bundle id if you aren't using `com.kapequest.kapequest`.
-- Run `flutter analyze`, `flutter test`, and `cd functions && npm test`.
+- Run `flutter analyze`, `flutter test`, `cd functions && npm test`, and, with the emulators running, `npm run test:emulator`.
 - Check the Firestore rules in the emulator with real accounts: a regular user, an unverified user, and an admin.
 
 ### Android release signing

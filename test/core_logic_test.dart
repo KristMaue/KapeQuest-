@@ -6,9 +6,11 @@ import 'package:kapequest/core/utils/week.dart';
 import 'package:kapequest/features/discovery/application/cafe_service.dart';
 import 'package:kapequest/features/discovery/application/location_service.dart';
 import 'package:kapequest/features/discovery/data/cafe_repository.dart';
+import 'package:kapequest/features/explore/presentation/widgets/cafe_card.dart';
 import 'package:kapequest/shared/models/cafe.dart';
 import 'package:kapequest/shared/models/community.dart';
 import 'package:kapequest/shared/models/levels.dart';
+import 'package:kapequest/shared/models/review.dart';
 
 void main() {
   group('Levels (SDD Appendix B)', () {
@@ -196,6 +198,42 @@ void main() {
       expect(resolveRedirect(Routes.adminCafes, explorer), Routes.explore);
       expect(resolveRedirect(Routes.adminCafes, admin), isNull);
       expect(resolveRedirect(Routes.cafe('x'), explorer), isNull);
+    });
+  });
+
+  group('Reviews and ratings', () {
+    test('café rating parses, ignores empty summaries and formats labels', () {
+      final c = Cafe.fromMap('c1', {'name': 'Kape', 'rating': {'avg': 4.25, 'count': 12}});
+      expect(c.rating!.average, 4.25);
+      expect(c.rating!.averageLabel, '4.3');
+      expect(c.rating!.countLabel, '12 reviews');
+      expect(c.rating!.short, '★ 4.3 (12)');
+      expect(CafeRating.fromMap({'avg': 5, 'count': 1})!.countLabel, '1 review');
+      expect(Cafe.fromMap('c2', {'name': 'X'}).rating, isNull);
+      expect(Cafe.fromMap('c3', {'name': 'X', 'rating': null}).rating, isNull);
+      expect(CafeRating.fromMap({'avg': 0, 'count': 0}), isNull);
+    });
+
+    test('review parses with safe defaults', () {
+      final r = Review.fromMap(Review.docId('cafe1', 'u1'), {
+        'cafeId': 'cafe1',
+        'uid': 'u1',
+        'rating': 9,
+        'text': '  Great latte  ',
+        'authorName': ' ',
+      });
+      expect(r.id, 'cafe1_u1');
+      expect(r.rating, 5);
+      expect(r.text, 'Great latte');
+      expect(r.authorName, 'Explorer');
+      expect(r.hidden, isFalse);
+      expect(Review.fromMap('x', {'rating': 0}).rating, 1);
+    });
+
+    test('rating shows first in the card meta line', () {
+      final c = Cafe.fromMap('c1', {'name': 'Kape', 'address': 'Lahug, Cebu City', 'rating': {'avg': 4.5, 'count': 2}});
+      expect(cafeMetaLine(c).startsWith('★ 4.5 (2)'), isTrue);
+      expect(cafeMetaLine(Cafe.fromMap('c2', {'name': 'X', 'address': 'Lahug, Cebu City'})).contains('★'), isFalse);
     });
   });
 }

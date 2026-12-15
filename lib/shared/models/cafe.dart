@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/utils/geo.dart';
 import '../../core/utils/week.dart';
+import 'review.dart';
 
 /// Amenities stored on a café document.
 enum Amenity {
@@ -101,6 +102,7 @@ class Cafe {
     this.isSample = false,
     this.source,
     this.communityCoverPath,
+    this.rating,
   });
 
   static const dayKeys = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -140,6 +142,9 @@ class Cafe {
   /// date by the onPhotoWrite function. Used as the cover when an admin
   /// hasn't uploaded one.
   final String? communityCoverPath;
+
+  /// Average stars and review count, or null before the first review.
+  final CafeRating? rating;
 
   String? get coverUrl => photos.isEmpty ? null : photos.first;
 
@@ -253,6 +258,7 @@ class Cafe {
       isSample: d['isSample'] == true,
       source: d['source'] as String?,
       communityCoverPath: (d['communityCover'] as Map?)?['storagePath'] as String?,
+      rating: CafeRating.fromMap(d['rating']),
     );
   }
 
@@ -292,6 +298,7 @@ class Cafe {
         isSample: isSample ?? this.isSample,
         source: source,
         communityCoverPath: communityCoverPath,
+        rating: rating,
       );
 
   /// Fields an admin edits. The onCafeWrite function also recomputes geohash,

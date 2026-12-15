@@ -387,6 +387,7 @@ String _mapMeta(CafeView v) {
   final cafe = v.cafe;
   final today = cafe.hours[PhWeek.toPht(DateTime.now()).weekday];
   return [
+    cafe.rating?.short,
     cafeArea(cafe.address),
     if (v.distanceM != null) Geo.formatDistance(v.distanceM!),
     if (cafe.hasHours) cafe.statusAt(DateTime.now()).isOpen ? 'Open' : 'Closed',

@@ -31,6 +31,7 @@ import '../../leaderboard/application/vote_service.dart';
 import '../../leaderboard/presentation/ballot_sheet.dart';
 import '../../passport/application/passport_services.dart';
 import '../../quests/application/quest_service.dart';
+import '../../reviews/presentation/reviews_section.dart';
 
 /// SDD CafePage, laid out per Figma "Cafe Details": hero photo, an
 /// overlapping details sheet, amenities, ambiance photos, gallery and rank
@@ -48,6 +49,7 @@ class CafeDetailsScreen extends ConsumerStatefulWidget {
 
 class _CafeDetailsScreenState extends ConsumerState<CafeDetailsScreen> {
   final _questKey = GlobalKey();
+  final _reviewsKey = GlobalKey();
 
   @override
   void initState() {
@@ -57,6 +59,11 @@ class _CafeDetailsScreenState extends ConsumerState<CafeDetailsScreen> {
 
   void _scrollToQuest() {
     final ctx = _questKey.currentContext;
+    if (ctx != null) Scrollable.ensureVisible(ctx, duration: Motion.slow, curve: Motion.curve, alignment: 0.1);
+  }
+
+  void _scrollToReviews() {
+    final ctx = _reviewsKey.currentContext;
     if (ctx != null) Scrollable.ensureVisible(ctx, duration: Motion.slow, curve: Motion.curve, alignment: 0.1);
   }
 
@@ -152,7 +159,7 @@ class _CafeDetailsScreenState extends ConsumerState<CafeDetailsScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          _TitleBlock(cafe: cafe, stamp: stamp, distance: distance, status: status, today: today),
+                          _TitleBlock(cafe: cafe, stamp: stamp, distance: distance, status: status, today: today, onRating: _scrollToReviews),
                           const SizedBox(height: Space.md),
                           _Amenities(cafe: cafe),
                           if (cafe.photos.length > 1) ...[
@@ -189,6 +196,8 @@ class _CafeDetailsScreenState extends ConsumerState<CafeDetailsScreen> {
                             key: _questKey,
                             child: _QuestSection(cafe: cafe, checkedIn: checkedIn, onCheckIn: () => _openCheckIn(cafe)),
                           ),
+                          const SizedBox(height: Space.lg),
+                          KeyedSubtree(key: _reviewsKey, child: ReviewsSection(cafe: cafe)),
                           const SizedBox(height: Space.lg),
                           _AboutSection(cafe: cafe),
                         ],
@@ -239,17 +248,19 @@ final _smallLink = TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.1, 
 
 /// Name + standing chip, address · distance, open status · today's hours.
 class _TitleBlock extends ConsumerWidget {
-  const _TitleBlock({required this.cafe, required this.stamp, required this.distance, required this.status, required this.today});
+  const _TitleBlock({required this.cafe, required this.stamp, required this.distance, required this.status, required this.today, required this.onRating});
   final Cafe cafe;
   final Stamp? stamp;
   final double? distance;
   final OpenStatus status;
   final DayHours? today;
+  final VoidCallback onRating;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final rank = (ref.watch(leaderboardProvider).value ?? const []).where((e) => e.cafeId == cafe.id).firstOrNull?.rank;
-    // Real data in the chip Figma uses for a star rating (KapeQuest has no ratings).
+    // Figma's chip held a star rating; the rating has its own line below, so
+    // the chip shows the café's standing this week or the user's stamp.
     final chip = rank != null
         ? '#$rank this week'
         : switch (stamp?.state) {
@@ -289,7 +300,9 @@ class _TitleBlock extends ConsumerWidget {
           [cafe.address.isEmpty ? 'Address not listed' : cafe.address, if (distance != null) '${Geo.formatDistance(distance!)} away'].join(' · '),
           style: TextStyle(fontSize: 14, height: 21 / 14, color: AppColors.inkMuted),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 2),
+        Align(alignment: Alignment.centerLeft, child: RatingSummaryLine(rating: cafe.rating, onTap: onRating)),
+        const SizedBox(height: 2),
         Text(
           statusLine,
           style: TextStyle(

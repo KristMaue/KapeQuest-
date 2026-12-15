@@ -75,13 +75,18 @@ export const deleteAccount = onCall({ region: REGION, enforceAppCheck, timeoutSe
 
   // Top-level documents owned by the user.
   const writer = db.bulkWriter();
-  for (const [col, field] of [["photos", "uid"], ["submissions", "uid"], ["checkins", "uid"], ["reports", "reporterUid"]] as const) {
+  // Deleting reviews also updates each café's rating (onReviewWrite).
+  for (const [col, field] of [
+    ["photos", "uid"], ["submissions", "uid"], ["checkins", "uid"], ["reviews", "uid"], ["reports", "reporterUid"],
+  ] as const) {
     const snap = await db.collection(col).where(field, "==", uid).get();
     snap.docs.forEach((d) => writer.delete(d.ref));
   }
-  // Reports filed against this user's photos are moot once the photos are gone.
-  const ownReports = await db.collection("reports").where("photoOwnerUid", "==", uid).get();
-  ownReports.docs.forEach((d) => writer.delete(d.ref));
+  // Reports filed against this user's photos and reviews are moot once those are gone.
+  for (const field of ["photoOwnerUid", "reviewOwnerUid"]) {
+    const ownReports = await db.collection("reports").where(field, "==", uid).get();
+    ownReports.docs.forEach((d) => writer.delete(d.ref));
+  }
 
   // Ballots: re-key without the uid so weekly totals stay intact.
   const ballots = await db.collection("ballots").where("uid", "==", uid).get();

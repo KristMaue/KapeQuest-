@@ -8,3 +8,4 @@ export { startQuest, submitQuest, rotateQuests } from "./quests";
 export { castBallot, closeWeeklyCycle, announceCafeOfWeek, voteReminder } from "./votes";
 export { setPhotoVisibility, deletePhoto, reportPhoto, moderatePhoto, onPhotoWrite } from "./gallery";
 export { onCafeWrite, importCafes, exportReport, adminRunJob } from "./adminTools";
+export { submitReview, deleteReview, reportReview, moderateReview, onReviewWrite } from "./reviews";

@@ -130,9 +130,12 @@ export const exportReport = onCall({ region: REGION, enforceAppCheck, timeoutSec
       db.collection("reports").orderBy("createdAt", "desc").limit(1000).get(),
       db.collection("moderationLog").orderBy("createdAt", "desc").limit(1000).get(),
     ]);
-    const rows: unknown[][] = [["kind", "photoId", "cafeId", "reasonOrAction", "createdAt"]];
-    reports.docs.forEach((d) => rows.push(["report", d.get("photoId"), d.get("cafeId"), d.get("reason"), tsText(d.get("createdAt"))]));
-    log.docs.forEach((d) => rows.push(["moderation", d.get("photoId"), "", d.get("action"), tsText(d.get("createdAt"))]));
+    // Photo and review entries share the file; "item" says which one.
+    const item = (d: FirebaseFirestore.QueryDocumentSnapshot) => (d.get("reviewId") ? "review" : "photo");
+    const itemId = (d: FirebaseFirestore.QueryDocumentSnapshot) => d.get("reviewId") ?? d.get("photoId");
+    const rows: unknown[][] = [["kind", "item", "itemId", "cafeId", "reasonOrAction", "createdAt"]];
+    reports.docs.forEach((d) => rows.push(["report", item(d), itemId(d), d.get("cafeId"), d.get("reason"), tsText(d.get("createdAt"))]));
+    log.docs.forEach((d) => rows.push(["moderation", item(d), itemId(d), "", d.get("action"), tsText(d.get("createdAt"))]));
     return { filename: "kapequest-moderation.csv", csv: toCsv(rows), count: rows.length - 1 };
   }
   if (type === "summary") {

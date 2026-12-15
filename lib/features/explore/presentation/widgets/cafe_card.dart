@@ -28,6 +28,7 @@ String? cafeArea(String address) {
 /// "Lahug · Wi-Fi · Outlets · 24/7" for card subtitles.
 String cafeMetaLine(Cafe cafe, {bool includeOpen = false}) {
   return [
+    cafe.rating?.short,
     cafeArea(cafe.address),
     if (includeOpen && cafe.hasHours) cafe.statusAt(DateTime.now()).isOpen ? 'Open now' : 'Closed',
     for (final a in Amenity.values)

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:kapequest/core/theme/app_theme.dart';
 
 /// Wraps [child] in the app theme and a ProviderScope with [overrides].
@@ -14,4 +15,40 @@ void usePhoneScreen(WidgetTester tester) {
   tester.view.physicalSize = const Size(1179, 2556);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
+}
+
+/// Like [testApp], but with a router, for screens that close themselves with
+/// `context.pop(result)`. A home page opens [screen] on start and shows what
+/// it popped with: "Popped: `result`".
+Widget testRouterApp(Widget screen, {List<dynamic> overrides = const []}) {
+  final router = GoRouter(routes: [
+    GoRoute(path: '/', builder: (_, _) => const _PopRecorder()),
+    GoRoute(path: '/screen', builder: (_, _) => screen),
+  ]);
+  return ProviderScope(
+    overrides: overrides.cast(),
+    child: MaterialApp.router(theme: AppTheme.light(), routerConfig: router),
+  );
+}
+
+class _PopRecorder extends StatefulWidget {
+  const _PopRecorder();
+  @override
+  State<_PopRecorder> createState() => _PopRecorderState();
+}
+
+class _PopRecorderState extends State<_PopRecorder> {
+  String? _result;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final r = await context.push<Object?>('/screen');
+      if (mounted) setState(() => _result = 'Popped: $r');
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(body: Center(child: Text(_result ?? 'Home')));
 }

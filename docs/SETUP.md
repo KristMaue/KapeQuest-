@@ -87,6 +87,8 @@ They also complete the weekly quest at each of the ten demo cafés with a public
 
 So the home banner and the Hall of Fame have a Café of the Week, the script also adds demo ballots for last week, then closes and announces that week with the same code as the scheduled jobs. This week's voting stays open. It never replaces a real result: if last week already has one, it skips this step. `--remove` deletes the demo result.
 
+To show check-in and a quest live while presenting at CIT-U, add a sample café on the campus: `node scripts/demo-cafe.mjs --emulator`. It is tagged "Sample" in the app, is open 24/7, accepts check-ins within 100 m and has a selfie quest anyone can finish indoors. If your room is farther than 100 m from the main campus point, move the pin with `--at <lat>,<lng>`. Hide it afterwards with `--remove`.
+
 **Testing GPS check-in on an emulator:** set the emulator's location to a café's coordinates (Extended controls → Location). The Android emulator's simulated location is normally not flagged as mocked. A phone running a mock-location app is flagged, and the server rejects the check-in, as the SDD requires.
 
 ### Use the emulators from anywhere with Tailscale (free, no card)

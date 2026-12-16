@@ -19,11 +19,15 @@ void usePhoneScreen(WidgetTester tester) {
 
 /// Like [testApp], but with a router, for screens that close themselves with
 /// `context.pop(result)`. A home page opens [screen] on start and shows what
-/// it popped with: "Popped: `result`".
-Widget testRouterApp(Widget screen, {List<dynamic> overrides = const []}) {
+/// it popped with: "Popped: `result`". Each of [otherPaths] (go_router
+/// patterns such as '/cafe/:id') is a stand-in page that shows "Opened `uri`",
+/// so a test can check where the screen navigated.
+Widget testRouterApp(Widget screen, {List<dynamic> overrides = const [], List<String> otherPaths = const []}) {
   final router = GoRouter(routes: [
     GoRoute(path: '/', builder: (_, _) => const _PopRecorder()),
     GoRoute(path: '/screen', builder: (_, _) => screen),
+    for (final p in otherPaths)
+      GoRoute(path: p, builder: (_, state) => Scaffold(body: Center(child: Text('Opened ${state.uri}')))),
   ]);
   return ProviderScope(
     overrides: overrides.cast(),

@@ -771,47 +771,52 @@ class _AboutSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final todayWd = PhWeek.toPht(DateTime.now()).weekday;
+    // The tile paints its tap ripple on the nearest Material; without this one
+    // that is behind the sheet's white background, where it can't be seen.
     return Theme(
       data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-      child: ExpansionTile(
-        tilePadding: EdgeInsets.zero,
-        childrenPadding: const EdgeInsets.only(bottom: Space.sm),
-        title: Text('Opening Hours & Check-in Radius', style: _sectionTitle),
-        children: [
-          if (cafe.is24h)
-            Align(alignment: Alignment.centerLeft, child: Text('Open 24 hours, every day', style: _small))
-          else if (!cafe.hasHours)
-            Align(alignment: Alignment.centerLeft, child: Text('Opening hours aren’t listed for this café yet.', style: _small))
-          else
-            for (var d = 1; d <= 7; d++)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Row(children: [
-                  SizedBox(
-                    width: 110,
-                    child: Text(Cafe.dayNames[d - 1],
-                        style: _small.copyWith(color: AppColors.ink, fontWeight: d == todayWd ? FontWeight.w700 : FontWeight.w400)),
-                  ),
-                  Text(cafe.hours[d]?.toString() ?? 'Closed',
-                      style: _small.copyWith(
-                        color: cafe.hours[d] == null ? AppColors.inkMuted : AppColors.ink,
-                        fontWeight: d == todayWd ? FontWeight.w700 : FontWeight.w400,
-                      )),
-                ]),
-              ),
-          const SizedBox(height: Space.xs),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Text('Times are Philippine Time. Check-in radius: ${cafe.checkInRadiusM} m.', style: _small),
-          ),
-          if (cafe.fromOpenStreetMap) ...[
+      child: Material(
+        type: MaterialType.transparency,
+        child: ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          childrenPadding: const EdgeInsets.only(bottom: Space.sm),
+          title: Text('Opening Hours & Check-in Radius', style: _sectionTitle),
+          children: [
+            if (cafe.is24h)
+              Align(alignment: Alignment.centerLeft, child: Text('Open 24 hours, every day', style: _small))
+            else if (!cafe.hasHours)
+              Align(alignment: Alignment.centerLeft, child: Text('Opening hours aren’t listed for this café yet.', style: _small))
+            else
+              for (var d = 1; d <= 7; d++)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Row(children: [
+                    SizedBox(
+                      width: 110,
+                      child: Text(Cafe.dayNames[d - 1],
+                          style: _small.copyWith(color: AppColors.ink, fontWeight: d == todayWd ? FontWeight.w700 : FontWeight.w400)),
+                    ),
+                    Text(cafe.hours[d]?.toString() ?? 'Closed',
+                        style: _small.copyWith(
+                          color: cafe.hours[d] == null ? AppColors.inkMuted : AppColors.ink,
+                          fontWeight: d == todayWd ? FontWeight.w700 : FontWeight.w400,
+                        )),
+                  ]),
+                ),
             const SizedBox(height: Space.xs),
             Align(
               alignment: Alignment.centerLeft,
-              child: Text('Café details © OpenStreetMap contributors', style: _small),
+              child: Text('Times are Philippine Time. Check-in radius: ${cafe.checkInRadiusM} m.', style: _small),
             ),
+            if (cafe.fromOpenStreetMap) ...[
+              const SizedBox(height: Space.xs),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text('Café details © OpenStreetMap contributors', style: _small),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

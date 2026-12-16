@@ -73,7 +73,7 @@ The client never writes rewards, votes or rankings. Firestore rules allow users 
 
 ```bash
 flutter analyze
-flutter test                 # levels, PHT weeks, geo, café hours and filters, recommendation order, ballots, route guard; sign-in, check-in and quest screens
+flutter test                 # levels, PHT weeks, geo, café hours and filters, recommendation order, ballots, route guard; sign-in, map, café details, check-in and quest screens
 cd functions && npm test     # server rules: time, geo, scoring, quest time rules, CSV
 npm run test:emulator        # quests, stamps, reviews, weekly winner, gallery, accounts (emulators)
 ```

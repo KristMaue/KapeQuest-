@@ -220,10 +220,15 @@ class _MapScreenState extends ConsumerState<MapScreen> with TickerProviderStateM
                         border: Border(top: BorderSide(color: AppColors.latte)),
                         boxShadow: [BoxShadow(color: Color(0x1A000000), blurRadius: 15, offset: Offset(0, -4))],
                       ),
-                      child: cafes.when(
-                        loading: () => ListView(controller: scroll, children: const [_Handle(), LoadingView()]),
-                        error: (e, _) => ListView(controller: scroll, children: [const _Handle(), ErrorView(message: friendlyError(e))]),
-                        data: (views) => _CafeList(views: views, scroll: scroll, stamps: stamps, onSelect: _select),
+                      // The list rows paint their tap ripple on the nearest Material, which
+                      // must sit inside this coloured box or the box hides it.
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: cafes.when(
+                          loading: () => ListView(controller: scroll, children: const [_Handle(), LoadingView()]),
+                          error: (e, _) => ListView(controller: scroll, children: [const _Handle(), ErrorView(message: friendlyError(e))]),
+                          data: (views) => _CafeList(views: views, scroll: scroll, stamps: stamps, onSelect: _select),
+                        ),
                       ),
                     ),
                   ),

@@ -104,7 +104,7 @@ Without the Blaze plan, the emulators on your PC are the backend. [Tailscale](ht
    ```bash
    FUNCTIONS_DISCOVERY_TIMEOUT=90 firebase emulators:start --import=./emulator-data --export-on-exit
    ```
-   The first time, `emulator-data/` doesn't exist yet, so `--import` fails. Start with `FUNCTIONS_DISCOVERY_TIMEOUT=90 firebase emulators:start --export-on-exit=./emulator-data`, seed the data, then stop with Ctrl+C to save it. Use the full command from then on. For real push notifications with the emulators, see section 7.
+   The first time, `emulator-data/` doesn't exist yet, so `--import` fails. Start with `FUNCTIONS_DISCOVERY_TIMEOUT=90 firebase emulators:start --export-on-exit=./emulator-data`, seed the data, then stop with Ctrl+C to save it. Use the full command from then on. The emulators save only on a clean Ctrl+C. To also save every 10 minutes, so a crash or restart can't wipe your data, run `npm --prefix functions run emulator-autosave` in a second terminal. For real push notifications with the emulators, see section 7.
 6. Run on a connected phone with `flutter run --dart-define-from-file=env/dev.json`, or build an APK for testers with `flutter build apk --debug --dart-define-from-file=env/dev.json`. Use a **debug** build: release builds block the plain-HTTP connections the emulators use.
 
 To check the connection, open `http://<tailscale-ip>:9099` in the phone's browser with Tailscale on. It should answer with a short JSON message from the Auth emulator.

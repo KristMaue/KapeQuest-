@@ -15,6 +15,7 @@
     "grant-admin": "node scripts/grant-admin.mjs",
     "deploy": "firebase deploy --only functions",
     "email-relay": "node scripts/email-relay.mjs",
+    "emulator-autosave": "node scripts/emulator-autosave.mjs",
     "demo-accounts": "node scripts/demo-accounts.mjs",
     "osm-cafes": "node scripts/osm-cafes.mjs"
   },

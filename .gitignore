@@ -71,3 +71,5 @@ ui-debug.log*
 pubsub-debug.log*
 .firebase/
 emulator-data/
+emulator-data.saving/
+emulator-data.previous/

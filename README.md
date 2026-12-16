@@ -31,6 +31,8 @@ flutter run --dart-define-from-file=env/dev.json
 
 Stop the emulators with Ctrl+C. They save to `emulator-data/` (git-ignored), so the next start keeps your accounts and data.
 
+Ctrl+C is the only time the emulators save on their own, so a crash or a Windows restart loses everything since the last start. To keep that to a few minutes, run `npm --prefix functions run emulator-autosave` in another terminal while the emulators are up. It saves to `emulator-data/` every 10 minutes (`-- --every 5` to change it, `-- --once` to save right now).
+
 **Which `EMULATOR_HOST`:** `10.0.2.2` for the Android emulator. For a physical phone, use your computer's LAN IP, or its Tailscale IP so the phone works on any network. The Tailscale setup is in SETUP.md section 3, and it is how this project is usually run (`env/tailscale.json`).
 
 **After you sign up in the app:** make yourself an admin with `node scripts/grant-admin.mjs you@example.com --emulator` (in `functions/`), then sign out and back in. Scheduled jobs don't run in the emulator, so start them from **Admin → Reports & jobs**, for example "Rotate weekly quests" to give every café its quest.
